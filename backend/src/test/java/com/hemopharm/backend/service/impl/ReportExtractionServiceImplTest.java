@@ -120,7 +120,7 @@ class ReportExtractionServiceImplTest {
         byte[] pdf = pdfWith(
                 "Biohemijska analiza",
                 "Glukoza (mmol/L) 5.83 3.9-6.1",
-                "Trigliceridi (mmol/L) 1.21 0.68- 1.8",
+                "Trigliceridi (mmol/L) 1.21 0.46-1.60",
                 "ALT (U/L) 15 9-43",
                 "pH 5.5 4.8-7.2",
                 "Ketoni Negativan Negativan");

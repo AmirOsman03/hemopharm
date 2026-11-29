@@ -1,6 +1,6 @@
 {
   "Глукоза": { "minLimit": 3.9, "maxLimit": 6.1, "category": "Глуциден статус", "unit": "mmol/L" },
-  "Триглицериди": { "minLimit": 0.68, "maxLimit": 1.8, "category": "Липиден статус", "unit": "mmol/L" },
+  "Триглицериди": { "minLimit": 0.46, "maxLimit": 1.60, "category": "Липиден статус", "unit": "mmol/L" },
   "Вкупен холестерол": { "minLimit": 2.24, "maxLimit": 6.8, "category": "Липиден статус", "unit": "mmol/L" },
   "Уреа": { "minLimit": 1.7, "maxLimit": 8.3, "category": "Деградациони продукти", "unit": "mmol/L" },
   "Креатинин": { "minLimit": 72.0, "maxLimit": 127.0, "category": "Деградациони продукти", "unit": "µmol/L" },
