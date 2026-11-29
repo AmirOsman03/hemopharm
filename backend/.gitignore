@@ -33,3 +33,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# npm (backend has scripts only, no dependencies)
+package-lock.json
