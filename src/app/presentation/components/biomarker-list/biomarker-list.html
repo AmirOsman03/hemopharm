@@ -1,0 +1,122 @@
+<div class="space-y-3">
+  @for (group of groups(); track group.category) {
+    <section class="overflow-hidden rounded-xl border border-slate-200/80 bg-white">
+      <button
+        type="button"
+        (click)="toggleCategory.emit(group.category)"
+        [attr.aria-expanded]="!isCollapsed(group.category)"
+        class="flex w-full cursor-pointer select-none items-center justify-between px-4 py-2.5 text-left transition hover:bg-slate-50/70"
+      >
+        <span class="flex min-w-0 items-center gap-2">
+          <svg class="size-4 shrink-0 text-slate-500 transition-transform" [class.rotate-90]="!isCollapsed(group.category)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m9 6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="truncate text-sm font-semibold text-slate-800">{{ group.category }}</span>
+          <span class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{{ group.views.length }}</span>
+        </span>
+        @if (abnormalCount(group) > 0) {
+          <span class="shrink-0 rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-medium text-rose-700">{{ abnormalCount(group) }} abnormal</span>
+        }
+      </button>
+
+      @if (!isCollapsed(group.category)) {
+        <!-- Desktop -->
+        <div class="hidden border-t border-slate-100 md:block">
+          <table class="w-full table-fixed">
+            <colgroup>
+              <col class="w-[40%]" /><col class="w-[20%]" /><col class="w-[24%]" /><col class="w-[16%]" />
+            </colgroup>
+            <tbody class="divide-y divide-slate-100">
+              @for (view of group.views; track view.id) {
+                <tr
+                  tabindex="0"
+                  (click)="select.emit(view)"
+                  (keydown.enter)="select.emit(view)"
+                  class="group cursor-pointer transition-colors hover:bg-teal-50/50 focus-visible:bg-teal-50/50 focus-visible:outline-none"
+                >
+                  <td class="py-2 pl-4 pr-2">
+                    <span class="block truncate text-sm font-medium text-slate-800">{{ view.name }}</span>
+                  </td>
+                  <td class="py-2 pr-2 text-sm tabular-nums text-slate-700">
+                    {{ view.displayValue }}@if (view.unit) { <span class="text-xs text-slate-500">{{ view.unit }}</span> }
+                  </td>
+                  <td class="py-2 pr-2">
+                    <div class="flex items-center gap-2">
+                      <span class="truncate text-xs tabular-nums text-slate-600">{{ view.rangeText }}</span>
+                      @if (view.hasRangeBar) {
+                        <span class="relative h-1 w-20 shrink-0 overflow-hidden rounded-full bg-slate-200">
+                          <span
+                            class="absolute top-1/2 size-2 -translate-y-1/2 -translate-x-1/2 rounded-full ring-1 ring-white"
+                            [class.bg-emerald-500]="view.tone === 'normal'"
+                            [class.bg-amber-500]="view.tone === 'borderline'"
+                            [class.bg-rose-500]="view.tone === 'abnormal'"
+                            [style.left.%]="view.position"
+                          ></span>
+                        </span>
+                      }
+                    </div>
+                  </td>
+                  <td class="py-2 pr-4">
+                    <div class="flex items-center justify-between gap-2">
+                      @if (view.status === 'NORMAL') {
+                        <span class="inline-flex items-center gap-1.5 text-xs text-slate-500">
+                          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>OK
+                        </span>
+                      } @else {
+                        <span [class]="'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ' + tagClass(view.status)">{{ tagLabel(view.status) }}</span>
+                      }
+                      <svg class="size-4 shrink-0 text-slate-400 opacity-0 transition-opacity group-hover:opacity-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="m9 6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mobile -->
+        <div class="divide-y divide-slate-100 border-t border-slate-100 md:hidden">
+          @for (view of group.views; track view.id) {
+            <button
+              type="button"
+              (click)="select.emit(view)"
+              class="group flex w-full cursor-pointer flex-col gap-1 px-4 py-2 text-left transition-colors hover:bg-teal-50/50"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="min-w-0 truncate text-sm font-medium text-slate-800">{{ view.name }}</span>
+                @if (view.status === 'NORMAL') {
+                  <span class="inline-flex shrink-0 items-center gap-1.5 text-xs text-slate-500">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>OK
+                  </span>
+                } @else {
+                  <span [class]="'inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-medium ' + tagClass(view.status)">{{ tagLabel(view.status) }}</span>
+                }
+              </div>
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="tabular-nums text-slate-700">
+                  {{ view.displayValue }}@if (view.unit) { <span class="text-slate-500">{{ view.unit }}</span> }
+                </span>
+                <span class="flex items-center gap-2 text-slate-500">
+                  <span class="tabular-nums">{{ view.rangeText }}</span>
+                  @if (view.hasRangeBar) {
+                    <span class="relative h-1 w-20 shrink-0 overflow-hidden rounded-full bg-slate-200">
+                      <span
+                        class="absolute top-1/2 size-2 -translate-y-1/2 -translate-x-1/2 rounded-full ring-1 ring-white"
+                        [class.bg-emerald-500]="view.tone === 'normal'"
+                        [class.bg-amber-500]="view.tone === 'borderline'"
+                        [class.bg-rose-500]="view.tone === 'abnormal'"
+                        [style.left.%]="view.position"
+                      ></span>
+                    </span>
+                  }
+                </span>
+              </div>
+            </button>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>
