@@ -1,5 +1,6 @@
 package com.hemopharm.backend.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.hemopharm.backend.model.enums.RecommendationPriority;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -22,16 +23,23 @@ public class Recommendation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "analysis_id", nullable = false)
     private Analysis analysis;
 
-    @Column(length = 2000)
-    private String description;
+    @Column(name = "parameter_name")
+    private String parameterName;
 
     private String category;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private RecommendationPriority priority = RecommendationPriority.MEDIUM;
+
+    @Column(length = 2000)
+    private String explanation;
+
+    @Column(length = 2000)
+    private String advice;
 }

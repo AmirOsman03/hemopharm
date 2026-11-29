@@ -1,0 +1,9 @@
+<div
+  class="mx-auto flex min-h-screen max-w-4xl flex-col gap-4 p-4 sm:p-6"
+  [class.justify-center]="!report() && !loading()"
+>
+  @if (!report() && !loading()) {
+    <app-hero [loading]="loading()" [error]="error()" (file)="onFile($event)" />
+  }
+  <app-results [report]="report()" [loading]="loading()" (back)="reset()" />
+</div>

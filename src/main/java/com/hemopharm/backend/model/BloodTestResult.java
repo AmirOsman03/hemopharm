@@ -1,5 +1,7 @@
 package com.hemopharm.backend.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIncludeProperties;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -19,10 +21,12 @@ public class BloodTestResult {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "blood_test_id", nullable = false)
     private BloodTest bloodTest;
 
+    @JsonIncludeProperties({"id", "name", "minLimit", "maxLimit"})
     @ManyToOne
     @JoinColumn(name = "parameter_id", nullable = false)
     private BloodParameter parameter;
@@ -30,5 +34,14 @@ public class BloodTestResult {
     @Column(name = "result_value", nullable = false)
     private Double value;
 
+    /** Value as written in the report, before numeric parsing. */
+    private String rawValue;
+
+    /** Reference range as printed in the report, used when the catalog has no limits. */
+    private String referenceText;
+
     private String unit;
+
+    /** Status flag for the result value (e.g., NORMAL, LOW, HIGH). */
+    private String flag;
 }
