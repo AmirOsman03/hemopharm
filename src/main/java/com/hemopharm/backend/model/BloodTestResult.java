@@ -17,7 +17,6 @@ import lombok.Data;
 @Table(name = "blood_test_results")
 public class BloodTestResult {
 
-    @JsonIgnore
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -38,5 +37,11 @@ public class BloodTestResult {
     /** Value as written in the report, before numeric parsing. */
     private String rawValue;
 
+    /** Reference range as printed in the report, used when the catalog has no limits. */
+    private String referenceText;
+
     private String unit;
+
+    /** Status flag for the result value (e.g., NORMAL, LOW, HIGH). */
+    private String flag;
 }

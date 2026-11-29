@@ -31,7 +31,7 @@ class AnalysisControllerTest {
     @Test
     void getAnalyses_returnsAnalysesWithRecommendations() throws Exception {
         Recommendation recommendation = new Recommendation();
-        recommendation.setDescription("Reduce sugar intake.");
+        recommendation.setExplanation("Reduce sugar intake.");
         recommendation.setCategory("DIET");
         recommendation.setPriority(RecommendationPriority.HIGH);
 
@@ -46,6 +46,8 @@ class AnalysisControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].summary").value("Mildly elevated glucose."))
                 .andExpect(jsonPath("$[0].recommendations[0].category").value("DIET"))
+                .andExpect(jsonPath("$[0].recommendations[0].explanation").value("Reduce sugar intake."))
+                .andExpect(jsonPath("$[0].recommendations[0].description").doesNotExist())
                 .andExpect(jsonPath("$[0].recommendations[0].analysis").doesNotExist());
     }
 

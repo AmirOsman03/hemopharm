@@ -26,6 +26,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 
@@ -41,22 +42,8 @@ public class MockDataInitializer implements CommandLineRunner {
     @Value("${app.lab.name:}")
     private String laboratoryName;
 
-    /** Names as they appear in the Macedonian reference report (see img_ref/test.JPG). */
-    private static final List<SeedParameter> REPORT_PARAMETERS = List.of(
-            new SeedParameter("Глукоза", "Glucose from the reference lab report.", "mmol/L"),
-            new SeedParameter("Триглицериди", "Triglycerides from the reference lab report.", "mmol/L"),
-            new SeedParameter("Вкупен холестерол", "Total cholesterol from the reference lab report.", "mmol/L"),
-            new SeedParameter("Уреа", "Urea from the reference lab report.", "mmol/L"),
-            new SeedParameter("Креатинин", "Creatinine from the reference lab report.", "µmol/L"),
-            new SeedParameter("Серумско железо", "Serum iron from the reference lab report.", "µmol/L"),
-            new SeedParameter("ALT", "Alanine aminotransferase.", "U/L"),
-            new SeedParameter("AST", "Aspartate aminotransferase.", "U/L"),
-            new SeedParameter("pH", "Urine pH.", null));
-
-    private record SeedParameter(String name, String description, String unit) {
-    }
-
-    private record ParameterLimit(Double minLimit, Double maxLimit, String category) {
+    private record ParameterLimit(Double minLimit, Double maxLimit, String category, String unit,
+                                  String referenceText) {
     }
 
     private record SeedUser(String name, String email, String password, LocalDate dateOfBirth,
@@ -64,31 +51,32 @@ public class MockDataInitializer implements CommandLineRunner {
     }
 
     /** Dev fixtures; seeded idempotently by email so existing databases get them too. */
+    private static final String DEFAULT_PASSWORD = "password123";
+    private static final String MMOL_PER_L = "mmol/L";
     private static final List<SeedUser> MOCK_USERS = List.of(
-            new SeedUser("Amar Hodzic", "amar@example.com", "password123",
+            new SeedUser("Amar Hodzic", "amar@example.com", DEFAULT_PASSWORD,
                     LocalDate.of(1990, 5, 14), Gender.MALE, "+387 61 123 456", "Sarajevo"),
-            new SeedUser("Lejla Karic", "lejla@example.com", "password123",
+            new SeedUser("Lejla Karic", "lejla@example.com", DEFAULT_PASSWORD,
                     LocalDate.of(1985, 11, 2), Gender.FEMALE, "+387 62 654 321", "Mostar"),
-            new SeedUser("Emir Basic", "emir@example.com", "password123",
+            new SeedUser("Emir Basic", "emir@example.com", DEFAULT_PASSWORD,
                     LocalDate.of(1992, 8, 21), Gender.MALE, "+387 61 555 010", "Tuzla"),
-            new SeedUser("Sara Novak", "sara@example.com", "password123",
+            new SeedUser("Sara Novak", "sara@example.com", DEFAULT_PASSWORD,
                     LocalDate.of(1998, 2, 9), Gender.FEMALE, "+387 62 555 011", "Banja Luka"),
-            new SeedUser("Nikola Petrov", "nikola@example.com", "password123",
+            new SeedUser("Nikola Petrov", "nikola@example.com", DEFAULT_PASSWORD,
                     LocalDate.of(1979, 12, 30), Gender.MALE, "+387 63 555 012", "Zenica"));
 
     @Override
     public void run(String... args) {
-        seedReportParameters();
-        seedParameterLimits();
+        seedParameters();
         seedMockUsers();
         seedDemoBloodTests();
     }
 
     /**
-     * Single source of truth for limits: config/parameter-limits.json.
-     * Edited limits are applied to the existing parameters on startup.
+     * Single source of truth for every report parameter: config/parameter-limits.json.
+     * Missing parameters are created; limits and units are refreshed on each startup.
      */
-    private void seedParameterLimits() {
+    private void seedParameters() {
         Map<String, ParameterLimit> limits;
         try (InputStream input = new ClassPathResource("config/parameter-limits.json").getInputStream()) {
             limits = objectMapper.readValue(input, new TypeReference<>() {
@@ -97,13 +85,20 @@ public class MockDataInitializer implements CommandLineRunner {
             throw new IllegalStateException("Could not read config/parameter-limits.json", e);
         }
 
-        limits.forEach((name, limit) ->
-                bloodParameterRepository.findByNameIgnoreCase(name).ifPresent(parameter -> {
-                    parameter.setMinLimit(limit.minLimit());
-                    parameter.setMaxLimit(limit.maxLimit());
-                    parameter.setCategory(limit.category());
-                    bloodParameterRepository.save(parameter);
-                }));
+        limits.forEach((name, limit) -> {
+            BloodParameter parameter = bloodParameterRepository.findByNameIgnoreCase(name).orElseGet(() -> {
+                BloodParameter created = new BloodParameter();
+                created.setName(name);
+                created.setDescription(limit.category());
+                return created;
+            });
+            parameter.setMinLimit(limit.minLimit());
+            parameter.setMaxLimit(limit.maxLimit());
+            parameter.setCategory(limit.category());
+            parameter.setDefaultUnit(limit.unit());
+            parameter.setReferenceText(limit.referenceText());
+            bloodParameterRepository.save(parameter);
+        });
     }
 
     private void seedMockUsers() {
@@ -127,42 +122,26 @@ public class MockDataInitializer implements CommandLineRunner {
         User lejla = userRepository.findByEmailIgnoreCase("lejla@example.com").orElseThrow();
 
         BloodTest amarTest = bloodTest(amar, "amar-blood-test-2026-11.pdf", 3);
-        result(amarTest, glucose, 5.83, "mmol/L");
-        result(amarTest, triglycerides, 1.21, "mmol/L");
-        result(amarTest, cholesterol, 4.89, "mmol/L");
+        result(amarTest, glucose, 5.83, MMOL_PER_L);
+        result(amarTest, triglycerides, 1.21, MMOL_PER_L);
+        result(amarTest, cholesterol, 4.89, MMOL_PER_L);
 
         Analysis amarAnalysis = analysis(amarTest, 3,
-                "Mildly elevated fasting glucose. Triglycerides and total cholesterol are within range.");
-        recommendation(amarAnalysis, "Reduce added sugar and refined carbohydrates.", "DIET", RecommendationPriority.HIGH);
-        recommendation(amarAnalysis, "Repeat fasting glucose in 3 months.", "FOLLOW_UP", RecommendationPriority.MEDIUM);
+                "Fasting glucose, triglycerides, and total cholesterol are within reference ranges.");
+        recommendation(amarAnalysis, "Maintain balanced meals and limit added sugars as a general healthy habit.", "DIET", RecommendationPriority.MEDIUM);
+        recommendation(amarAnalysis, "Recheck fasting glucose periodically as advised by your clinician.", "FOLLOW_UP", RecommendationPriority.LOW);
 
         BloodTest lejlaTest = bloodTest(lejla, "lejla-blood-test-2026-10.pdf", 30);
-        result(lejlaTest, glucose, 4.9, "mmol/L");
-        result(lejlaTest, triglycerides, 1.5, "mmol/L");
-        result(lejlaTest, cholesterol, 5.6, "mmol/L");
+        result(lejlaTest, glucose, 4.9, MMOL_PER_L);
+        result(lejlaTest, triglycerides, 1.5, MMOL_PER_L);
+        result(lejlaTest, cholesterol, 5.6, MMOL_PER_L);
 
         Analysis lejlaAnalysis = analysis(lejlaTest, 30,
-                "Slightly elevated total cholesterol.");
-        recommendation(lejlaAnalysis, "Increase iron-rich foods such as spinach and legumes.", "DIET", RecommendationPriority.HIGH);
-        recommendation(lejlaAnalysis, "30 minutes of aerobic exercise 4 times per week.", "LIFESTYLE", RecommendationPriority.MEDIUM);
+                "Glucose, triglycerides, and total cholesterol are within reference ranges.");
+        recommendation(lejlaAnalysis, "Include iron-rich foods such as spinach and legumes as part of a balanced diet.", "DIET", RecommendationPriority.LOW);
+        recommendation(lejlaAnalysis, "Aim for regular aerobic activity most days of the week.", "LIFESTYLE", RecommendationPriority.LOW);
 
         bloodTestRepository.saveAll(List.of(amarTest, lejlaTest));
-    }
-
-    private BloodParameter parameter(String name, String description, String unit) {
-        BloodParameter parameter = new BloodParameter();
-        parameter.setName(name);
-        parameter.setDescription(description);
-        parameter.setDefaultUnit(unit);
-        return parameter;
-    }
-
-    private void seedReportParameters() {
-        for (SeedParameter seed : REPORT_PARAMETERS) {
-            if (bloodParameterRepository.findByNameIgnoreCase(seed.name()).isEmpty()) {
-                bloodParameterRepository.save(parameter(seed.name(), seed.description(), seed.unit()));
-            }
-        }
     }
 
     private User user(SeedUser seed) {
@@ -173,6 +152,8 @@ public class MockDataInitializer implements CommandLineRunner {
 
         UserProfile profile = new UserProfile();
         profile.setUser(user);
+        profile.setName(seed.name());
+        profile.setEmail(seed.email());
         profile.setDateOfBirth(seed.dateOfBirth());
         profile.setGender(seed.gender());
         profile.setPhone(seed.phone());
@@ -186,8 +167,8 @@ public class MockDataInitializer implements CommandLineRunner {
         bloodTest.setUser(user);
         bloodTest.setFileName(fileName);
         bloodTest.setLaboratoryName(laboratoryName);
-        bloodTest.setTestDate(LocalDateTime.now().minusDays(daysAgo).minusHours(1));
-        bloodTest.setUploadDate(LocalDateTime.now().minusDays(daysAgo));
+        bloodTest.setTestDate(LocalDateTime.now(ZoneId.systemDefault()).minusDays(daysAgo).minusHours(1));
+        bloodTest.setUploadDate(LocalDateTime.now(ZoneId.systemDefault()).minusDays(daysAgo));
         bloodTest.setStatus(BloodTestStatus.COMPLETED);
         return bloodTest;
     }
@@ -206,17 +187,18 @@ public class MockDataInitializer implements CommandLineRunner {
         Analysis analysis = new Analysis();
         analysis.setBloodTest(bloodTest);
         analysis.setSummary(summary);
-        analysis.setAnalysisDate(LocalDateTime.now().minusDays(daysAgo).plusHours(1));
+        analysis.setDisclaimer("This analysis is informational and does not replace medical advice.");
+        analysis.setAnalysisDate(LocalDateTime.now(ZoneId.systemDefault()).minusDays(daysAgo).plusHours(1));
         analysis.setStatus(AnalysisStatus.COMPLETED);
         bloodTest.getAnalyses().add(analysis);
         return analysis;
     }
 
-    private void recommendation(Analysis analysis, String description, String category,
+    private void recommendation(Analysis analysis, String explanation, String category,
                                 RecommendationPriority priority) {
         Recommendation recommendation = new Recommendation();
         recommendation.setAnalysis(analysis);
-        recommendation.setDescription(description);
+        recommendation.setExplanation(explanation);
         recommendation.setCategory(category);
         recommendation.setPriority(priority);
         analysis.getRecommendations().add(recommendation);

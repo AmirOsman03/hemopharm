@@ -26,11 +26,14 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -322,6 +325,35 @@ class ReportExtractionServiceImplTest {
                 pdfWith("Hemoglobin 14.2 g/dL", "Hemoglobin 14.2 g/dL"));
 
         assertEquals(1, results.size());
+    }
+
+    @Test
+    void extractResults_capturesQualitativeAndHematologySections() throws IOException {
+        BloodTest bloodTest = new BloodTest();
+        bloodTest.setId(1L);
+        Map<String, BloodParameter> catalog = Map.of(
+                "леукоцити", parameter("Леукоцити", null),
+                "wbc", parameter("WBC", "10^9/L"));
+
+        when(bloodTestRepository.findById(1L)).thenReturn(Optional.of(bloodTest));
+        when(bloodParameterRepository.findByNameIgnoreCase(anyString())).thenAnswer(call -> Optional.ofNullable(
+                catalog.get(((String) call.getArgument(0)).toLowerCase(Locale.ROOT))));
+
+        when(ocrService.extractText(any())).thenReturn("""
+                Уринарен статус"
+                Леукоцити негативен негативен
+                Хематолошки статус"
+                WBC (10*3/pL) 7.8 3.7-10
+                """);
+
+        List<BloodTestResult> results = reportExtractionService.extractResults(1L, jpegBytes());
+
+        assertEquals(2, results.size());
+        assertEquals("Леукоцити", results.get(0).getParameter().getName());
+        assertEquals("негативен", results.get(0).getRawValue());
+        assertEquals(0.0, results.get(0).getValue(), 0.001);
+        assertEquals("WBC", results.get(1).getParameter().getName());
+        assertEquals(7.8, results.get(1).getValue(), 0.001);
     }
 
     private byte[] jpegBytes() {

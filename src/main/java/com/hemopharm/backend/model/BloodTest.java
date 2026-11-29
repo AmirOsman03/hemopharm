@@ -47,6 +47,12 @@ public class BloodTest {
     @Column(nullable = false)
     private BloodTestStatus status = BloodTestStatus.PENDING;
 
+    @Column(name = "total_count")
+    private Integer totalCount;
+
+    @Column(name = "abnormal_count")
+    private Integer abnormalCount;
+
     @OneToMany(mappedBy = "bloodTest", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BloodTestResult> results = new ArrayList<>();
 

@@ -22,9 +22,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -34,26 +37,50 @@ import java.util.regex.Pattern;
 @RequiredArgsConstructor
 public class ReportExtractionServiceImpl implements ReportExtractionService {
 
-    /**
-     * Lab report rows: "Glukoza (mmol/L) 5.83 3.9-6.1".
-     * Groups: name, unit, value.
-     */
-    private static final Pattern REFERENCE_LINE = Pattern.compile(
-            "^\\s*(.+?)\\s*\\(([^)]+)\\)\\s*(\\d+(?:[.,]\\d+)?)\\s+\\d+(?:[.,]\\d+)?\\s*-\\s*\\d+(?:[.,]\\d+)?\\s*$");
+    /** A row's value starts with a number or a qualitative word; this stops the name from eating the line. */
+    private static final String VALUE_START =
+            "(?:\\d|негативен|негативна|позитивен|позитивна|матен|negative|positive|trace)";
 
     /**
-     * Rows without a unit: "pH 5.5 4.8-7.2".
-     * Groups: name, value.
+     * One report row: name, optional parenthesized unit, then value.
+     * Covers both "Глукоза (nmol) 5.83 3.9-6.1" and "Леукоцити негативен негативен".
      */
-    private static final Pattern REFERENCE_LINE_NO_UNIT = Pattern.compile(
-            "^\\s*(.+?)\\s+(\\d+(?:[.,]\\d+)?)\\s+\\d+(?:[.,]\\d+)?\\s*-\\s*\\d+(?:[.,]\\d+)?\\s*$");
+    private static final Pattern PARAMETER_LINE = Pattern.compile(
+            "^\\s*([A-Za-zА-Яа-яЁёІіЇїЄєҐґ][A-Za-zА-Яа-яЁёІіЇїЄєҐґ .:'%#\\-]*?)\\s*"
+                    + "(?:\\(([^)]*)\\))?\\s*(" + VALUE_START + ".*)$");
 
-    /**
-     * Simple rows: "Hemoglobin 14.2 g/dL" or "Total Cholesterol: 190 mg/dL".
-     * Groups: name, value, unit.
-     */
-    private static final Pattern SIMPLE_LINE = Pattern.compile(
-            "^\\s*([A-Za-z][A-Za-z0-9 /().%-]*?)\\s*[:=]?\\s+(\\d+(?:[.,]\\d+)?)\\s*([A-Za-z/%µ]+)?\\s*$");
+    private static final Pattern NUMBER = Pattern.compile("\\d+(?:[.,]\\d+)?");
+    private static final Pattern WORD = Pattern.compile("[A-Za-zА-Яа-яЁёІіЇїЄєҐґ]+");
+
+    /** OCR mix-ups in the reference report; keys are lowercased names. */
+    private static final Map<String, String> ALIASES = Map.ofEntries(
+            Map.entry("wac", "WBC"),
+            Map.entry("уусс", "WBC"),
+            Map.entry("grane", "GRAN"),
+            Map.entry("gran#", "GRAN"),
+            Map.entry("gran%", "GRAN"),
+            Map.entry("скаме", "GRAN"),
+            Map.entry("lym#", "LYM"),
+            Map.entry("lym%", "LYM"),
+            Map.entry("гуме", "LYM"),
+            Map.entry("mid#", "MID"),
+            Map.entry("mid%", "MID"),
+            Map.entry("мж", "MID"),
+            Map.entry("cegumextaunja", "Седиментација"),
+            Map.entry("креатини", "Креатинин"),
+            Map.entry("кревтинин", "Креатинин"),
+            Map.entry("твиглицериди", "Триглицериди"),
+            Map.entry("увеа", "Уреа"),
+            Map.entry("ров.cv", "RDW-CV"),
+            Map.entry("ров.so", "RDW-SD"),
+            Map.entry("row.cv", "RDW-CV"),
+            Map.entry("row.so", "RDW-SD"),
+            Map.entry("pow", "PDW"),
+            Map.entry("kero", "Кетони"),
+            Map.entry("увобилиноен", "Уробилиноген"),
+            Map.entry("oa setae", "Глукоза (урина)"),
+            Map.entry("седимент - conn", "Седимент - Цилиндри"),
+            Map.entry("седимент - бубренни злети", "Седимент - Бубрежни клетки"));
 
     /** Report header: "11/4/2026 7:49:55 AM" (Cyrillic АМ/ПМ is normalized). */
     private static final Pattern TEST_DATE = Pattern.compile(
@@ -94,7 +121,7 @@ public class ReportExtractionServiceImpl implements ReportExtractionService {
         bloodTest.setUser(resolveUser(userId));
         bloodTest.setFileName(fileName == null || fileName.isBlank() ? "report" : fileName);
         bloodTest.setLaboratoryName(laboratoryName == null || laboratoryName.isBlank() ? null : laboratoryName);
-        bloodTest.setUploadDate(LocalDateTime.now());
+        bloodTest.setUploadDate(LocalDateTime.now(ZoneId.systemDefault()));
 
         String text = extractText(content);
         List<BloodTestResult> results = parseResults(bloodTest, text);
@@ -193,46 +220,71 @@ public class ReportExtractionServiceImpl implements ReportExtractionService {
     private List<BloodTestResult> parseResults(BloodTest bloodTest, String text) {
         List<BloodTestResult> results = new ArrayList<>();
         Set<String> seenParameters = new HashSet<>();
+
         for (String line : text.split("\\R")) {
-            Matcher reference = REFERENCE_LINE.matcher(line);
-            if (reference.matches()) {
-                addResult(results, seenParameters, bloodTest, reference.group(1), reference.group(3), reference.group(2));
+            if (TEST_DATE.matcher(line).find()) {
+                continue; // report header, not a result row
+            }
+            Matcher matcher = PARAMETER_LINE.matcher(line);
+            if (!matcher.matches()) {
                 continue;
             }
 
-            Matcher referenceNoUnit = REFERENCE_LINE_NO_UNIT.matcher(line);
-            if (referenceNoUnit.matches()) {
-                addResult(results, seenParameters, bloodTest, referenceNoUnit.group(1), referenceNoUnit.group(2), null);
+            String name = matcher.group(1).trim();
+            String rest = matcher.group(3).trim();
+            Optional<BloodParameter> parameter =
+                    bloodParameterRepository.findByNameIgnoreCase(canonicalName(name, rest));
+
+            // OCR runs once per language pack, so the same row can be read twice; keep the first hit.
+            if (parameter.isEmpty() || !seenParameters.add(parameter.get().getName().toLowerCase(Locale.ROOT))) {
                 continue;
             }
 
-            Matcher simple = SIMPLE_LINE.matcher(line);
-            if (simple.matches()) {
-                addResult(results, seenParameters, bloodTest, simple.group(1), simple.group(2), simple.group(3));
+            Matcher numeric = NUMBER.matcher(rest);
+            boolean hasNumber = numeric.find();
+            Matcher word = WORD.matcher(rest);
+            String rawValue = hasNumber ? numeric.group() : (word.find() ? word.group() : null);
+            if (rawValue == null) {
+                continue;
             }
+
+            int valueEnd = hasNumber ? numeric.end() : word.end();
+            String reference = rest.substring(valueEnd).trim();
+
+            BloodTestResult result = new BloodTestResult();
+            result.setBloodTest(bloodTest);
+            result.setParameter(parameter.get());
+            result.setValue(hasNumber ? Double.parseDouble(rawValue.replace(',', '.')) : 0.0);
+            result.setRawValue(rawValue);
+            // OCR mangles parenthesized units (10*3/pL); the catalog is authoritative.
+            result.setUnit(parameter.get().getDefaultUnit());
+            result.setReferenceText(usableReference(reference) ? reference : null);
+            results.add(result);
         }
         return results;
     }
 
-    private void addResult(List<BloodTestResult> results, Set<String> seenParameters, BloodTest bloodTest,
-                           String name, String value, String unit) {
-        Optional<BloodParameter> parameter = bloodParameterRepository.findByNameIgnoreCase(name.trim());
-        // OCR runs once per language pack, so the same row can be read twice; keep the first hit.
-        if (parameter.isEmpty() || !seenParameters.add(parameter.get().getName().toLowerCase())) {
-            return;
+    /** Maps OCR variants to catalog names; urine glucose is the qualitative "глукоза" row. */
+    private String canonicalName(String name, String rest) {
+        String cleaned = name.trim().replaceAll("[.\\-':%#]+$", "").trim();
+        String key = cleaned.toLowerCase(Locale.ROOT);
+        if (ALIASES.containsKey(key)) {
+            return ALIASES.get(key);
         }
-
-        BloodTestResult result = new BloodTestResult();
-        result.setBloodTest(bloodTest);
-        result.setParameter(parameter.get());
-        result.setValue(Double.parseDouble(value.replace(',', '.')));
-        result.setRawValue(value.trim());
-        result.setUnit(isPlausibleUnit(unit) ? unit.trim() : parameter.get().getDefaultUnit());
-        results.add(result);
+        if ("глукоза".equals(key) && !NUMBER.matcher(rest).find()) {
+            return "Глукоза (урина)";
+        }
+        return cleaned;
     }
 
-    /** Units contain Latin letters (mmol/L, U/L, g/dL); OCR often mangles the small ones. */
-    private boolean isPlausibleUnit(String unit) {
-        return unit != null && unit.matches(".*[A-Za-z].*");
+    /** Keeps real ranges ("3.9-6.1") and qualitative ones ("негативен"), drops OCR noise. */
+    private boolean usableReference(String reference) {
+        if (reference.isBlank()) {
+            return false;
+        }
+        String text = reference.toLowerCase(Locale.ROOT);
+        return reference.matches(".*\\d.*")
+                || text.contains("негативен") || text.contains("позитивен")
+                || text.contains("negative") || text.contains("positive");
     }
 }

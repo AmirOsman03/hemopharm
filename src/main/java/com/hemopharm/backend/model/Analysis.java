@@ -1,7 +1,7 @@
 package com.hemopharm.backend.model;
 
-import com.hemopharm.backend.model.enums.AnalysisStatus;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.hemopharm.backend.model.enums.AnalysisStatus;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -37,7 +37,10 @@ public class Analysis {
     @Column(length = 2000)
     private String summary;
 
-    @Column(nullable = false)
+    @Column(length = 1000)
+    private String disclaimer;
+
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime analysisDate;
 
     @Enumerated(EnumType.STRING)

@@ -17,6 +17,9 @@ public class BloodParameter {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true)
+    private String code;
+
     @Column(nullable = false, unique = true)
     private String name;
 
@@ -31,4 +34,7 @@ public class BloodParameter {
     private Double minLimit;
 
     private Double maxLimit;
+
+    /** Expected value for qualitative parameters, e.g. "негативен". */
+    private String referenceText;
 }
