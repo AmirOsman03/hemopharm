@@ -15,7 +15,6 @@ export interface SummaryStats {
   totalParameters: number;
   normalCount: number;
   abnormalCount: number;
-  borderlineCount: number;
 }
 
 export interface BloodTestResult {

@@ -27,7 +27,7 @@ public record BloodTestResponse(
     private static final String NORMAL = "NORMAL";
     private static final String ABNORMAL = "ABNORMAL";
 
-    public record SummaryStats(int totalParameters, int normalCount, int abnormalCount, int borderlineCount) {
+    public record SummaryStats(int totalParameters, int normalCount, int abnormalCount) {
     }
 
     public record Result(
@@ -122,7 +122,7 @@ public record BloodTestResponse(
                 test.getTestDate(),
                 test.getUploadDate(),
                 test.getStatus(),
-                new SummaryStats(results.size(), normalCount, results.size() - normalCount, 0),
+                new SummaryStats(results.size(), normalCount, results.size() - normalCount),
                 results,
                 test.getAnalyses().stream()
                         .max(Comparator.comparing(Analysis::getAnalysisDate))

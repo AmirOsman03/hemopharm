@@ -1,6 +1,6 @@
 import { Component, ElementRef, input, output, viewChild } from '@angular/core';
 
-export type FilterValue = 'all' | 'abnormal' | 'borderline';
+export type FilterValue = 'all' | 'abnormal';
 
 export interface FilterOption {
   label: string;

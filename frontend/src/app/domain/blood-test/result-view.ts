@@ -1,7 +1,7 @@
 import { BloodTestResult } from '../models/blood-test.model';
 
-export type ResultStatus = 'NORMAL' | 'HIGH' | 'LOW' | 'BORDERLINE' | 'ABNORMAL';
-export type Tone = 'normal' | 'borderline' | 'abnormal';
+export type ResultStatus = 'NORMAL' | 'HIGH' | 'LOW' | 'ABNORMAL';
+export type Tone = 'normal' | 'abnormal';
 
 export interface ResultView {
   id: number;
@@ -84,8 +84,6 @@ function contextFor(status: ResultStatus, rangeText: string, displayValue: strin
       return `Your value is above the expected ${rangeText}. Diet, hydration, medication and underlying conditions can all play a part — review it with your clinician.`;
     case 'LOW':
       return `Your value is below the expected ${rangeText}. Causes range from nutrition to organ function, so it is best interpreted by your clinician in context.`;
-    case 'BORDERLINE':
-      return `Your value sits close to the edge of the expected ${rangeText}. It is still inside the range, but it is worth watching over time.`;
     case 'ABNORMAL':
       return `This result was flagged as abnormal against the expected ${rangeText}. Your clinician can interpret it alongside your symptoms and history.`;
     default:
@@ -112,9 +110,9 @@ export function formatRangeText(rangeText: string): string {
   if (!rangeText || rangeText === '—') return rangeText || '—';
   const trimmed = rangeText.trim();
   if (trimmed === '-1 0' || trimmed === '-1-0') return '0';
-  const upperOnly = trimmed.match(/^-\s*(\d+(?:[.,]\d+)?)$/);
+  const upperOnly = /^-\s*(\d+(?:[.,]\d+)?)$/.exec(trimmed);
   if (upperOnly) return `≤ ${upperOnly[1]}`;
-  const spacedDash = trimmed.match(/^-\s+(\d+(?:[.,]\d+)?)$/);
+  const spacedDash = /^-\s+(\d+(?:[.,]\d+)?)$/.exec(trimmed);
   if (spacedDash) return `≤ ${spacedDash[1]}`;
   return rangeText;
 }
@@ -136,18 +134,13 @@ export function toResultView(row: BloodTestResult): ResultView {
     status = 'HIGH';
   } else if (min != null && value < min) {
     status = 'LOW';
-  } else if (min != null && max != null && max > min) {
-    const span = max - min;
-    status = value <= min + span * 0.1 || value >= max - span * 0.1 ? 'BORDERLINE' : 'NORMAL';
   } else {
     status = 'NORMAL';
   }
 
   const hasRangeBar = numeric && min != null && max != null && max > min;
   const position = hasRangeBar ? clamp(((value - min!) / (max! - min!)) * 100) : null;
-  const tone: Tone = status === 'HIGH' || status === 'LOW' || status === 'ABNORMAL'
-    ? 'abnormal'
-    : status === 'BORDERLINE' ? 'borderline' : 'normal';
+  const tone: Tone = status === 'HIGH' || status === 'LOW' || status === 'ABNORMAL' ? 'abnormal' : 'normal';
   const name = row.parameterName ?? 'Unknown parameter';
   const category = row.category ?? 'Other';
 
@@ -168,7 +161,7 @@ export function toResultView(row: BloodTestResult): ResultView {
 }
 
 export function isAbnormalStatus(status: ResultStatus): boolean {
-  return status === 'HIGH' || status === 'LOW' || status === 'ABNORMAL' || status === 'BORDERLINE';
+  return status === 'HIGH' || status === 'LOW' || status === 'ABNORMAL';
 }
 
 export function isOutOfRangeStatus(status: ResultStatus): boolean {

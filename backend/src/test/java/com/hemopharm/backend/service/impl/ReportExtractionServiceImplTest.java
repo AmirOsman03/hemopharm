@@ -24,7 +24,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.time.LocalDateTime;
+import java.time.Month;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -57,7 +59,7 @@ class ReportExtractionServiceImplTest {
     private ReportExtractionServiceImpl reportExtractionService;
 
     @Test
-    void extractResults_parsesKnownParameters() throws IOException {
+    void extractResultsParsesKnownParameters() {
         BloodTest bloodTest = new BloodTest();
         bloodTest.setId(1L);
 
@@ -88,7 +90,7 @@ class ReportExtractionServiceImplTest {
     }
 
     @Test
-    void extractResults_usesDefaultUnitWhenPdfHasNone() throws IOException {
+    void extractResultsUsesDefaultUnitWhenPdfHasNone() {
         BloodTest bloodTest = new BloodTest();
         bloodTest.setId(1L);
         BloodParameter hemoglobin = parameter("Hemoglobin", "g/dL");
@@ -103,7 +105,7 @@ class ReportExtractionServiceImplTest {
     }
 
     @Test
-    void extractResults_parsesReferenceReportFormat() throws IOException {
+    void extractResultsParsesReferenceReportFormat() {
         BloodTest bloodTest = new BloodTest();
         bloodTest.setId(1L);
 
@@ -141,7 +143,7 @@ class ReportExtractionServiceImplTest {
     }
 
     @Test
-    void extractResults_parsesOcrTextFromJpeg() {
+    void extractResultsParsesOcrTextFromJpeg() {
         BloodTest bloodTest = new BloodTest();
         bloodTest.setId(1L);
         BloodParameter hemoglobin = parameter("Hemoglobin", "g/dL");
@@ -161,7 +163,7 @@ class ReportExtractionServiceImplTest {
     }
 
     @Test
-    void extractResults_fallsBackToDefaultUnitWhenOcrManglesIt() {
+    void extractResultsFallsBackToDefaultUnitWhenOcrManglesIt() {
         BloodTest bloodTest = new BloodTest();
         bloodTest.setId(1L);
         BloodParameter hemoglobin = parameter("Hemoglobin", "g/dL");
@@ -176,49 +178,53 @@ class ReportExtractionServiceImplTest {
     }
 
     @Test
-    void extractResults_throwsWhenOcrFindsNoText() {
+    void extractResultsThrowsWhenOcrFindsNoText() {
         BloodTest bloodTest = new BloodTest();
         bloodTest.setId(1L);
 
         when(bloodTestRepository.findById(1L)).thenReturn(Optional.of(bloodTest));
         when(ocrService.extractText(any())).thenReturn("   \n");
 
+        byte[] jpeg = jpegBytes();
         assertThrows(BadRequestException.class,
-                () -> reportExtractionService.extractResults(1L, jpegBytes()));
+                () -> reportExtractionService.extractResults(1L, jpeg));
     }
 
     @Test
-    void extractResults_throwsWhenFileIsUnsupported() {
+    void extractResultsThrowsWhenFileIsUnsupported() {
         BloodTest bloodTest = new BloodTest();
         bloodTest.setId(1L);
         when(bloodTestRepository.findById(1L)).thenReturn(Optional.of(bloodTest));
 
+        byte[] unsupported = "not a pdf".getBytes();
         assertThrows(BadRequestException.class,
-                () -> reportExtractionService.extractResults(1L, "not a pdf".getBytes()));
+                () -> reportExtractionService.extractResults(1L, unsupported));
     }
 
     @Test
-    void extractResults_throwsWhenNoParametersMatch() throws IOException {
+    void extractResultsThrowsWhenNoParametersMatch() {
         BloodTest bloodTest = new BloodTest();
         bloodTest.setId(1L);
         when(bloodTestRepository.findById(1L)).thenReturn(Optional.of(bloodTest));
 
+        byte[] pdf = pdfWith("Unknown Marker 1.0 mmol/L");
         assertThrows(BadRequestException.class,
-                () -> reportExtractionService.extractResults(1L, pdfWith("Unknown Marker 1.0 mmol/L")));
+                () -> reportExtractionService.extractResults(1L, pdf));
     }
 
     @Test
-    void extractResults_throwsWhenPdfHasNoText() throws IOException {
+    void extractResultsThrowsWhenPdfHasNoText() {
         BloodTest bloodTest = new BloodTest();
         bloodTest.setId(1L);
         when(bloodTestRepository.findById(1L)).thenReturn(Optional.of(bloodTest));
 
+        byte[] pdf = pdfWith();
         assertThrows(BadRequestException.class,
-                () -> reportExtractionService.extractResults(1L, pdfWith()));
+                () -> reportExtractionService.extractResults(1L, pdf));
     }
 
     @Test
-    void extractResults_throwsWhenBloodTestMissing() {
+    void extractResultsThrowsWhenBloodTestMissing() {
         when(bloodTestRepository.findById(9L)).thenReturn(Optional.empty());
 
         assertThrows(NotFoundException.class,
@@ -226,7 +232,7 @@ class ReportExtractionServiceImplTest {
     }
 
     @Test
-    void extractNewReport_createsCompletedTestWithGeneratedId() throws IOException {
+    void extractNewReportCreatesCompletedTestWithGeneratedId() {
         User user = new User();
         user.setId(1L);
         BloodParameter hemoglobin = parameter("Hemoglobin", "g/dL");
@@ -253,7 +259,7 @@ class ReportExtractionServiceImplTest {
     }
 
     @Test
-    void extractNewReport_usesGivenUserAndDefaultFileName() throws IOException {
+    void extractNewReportUsesGivenUserAndDefaultFileName() {
         User user = new User();
         user.setId(3L);
 
@@ -270,7 +276,7 @@ class ReportExtractionServiceImplTest {
     }
 
     @Test
-    void extractNewReport_parsesTestDateFromReportHeader() throws IOException {
+    void extractNewReportParsesTestDateFromReportHeader() {
         User user = new User();
         user.setId(1L);
 
@@ -282,38 +288,41 @@ class ReportExtractionServiceImplTest {
         BloodTest created = reportExtractionService.extractNewReport(
                 pdfWith("Date: 11/4/2026 7:49:55 AM", "Hemoglobin 14.2 g/dL"), "report.pdf", null);
 
-        assertEquals(LocalDateTime.of(2026, 4, 11, 7, 49, 55), created.getTestDate());
+        assertEquals(LocalDateTime.of(2026, Month.APRIL, 11, 7, 49, 55), created.getTestDate());
     }
 
     @Test
-    void extractNewReport_throwsWhenNoUsersExist() throws IOException {
+    void extractNewReportThrowsWhenNoUsersExist() {
         when(userRepository.findFirstByOrderByIdAsc()).thenReturn(Optional.empty());
 
+        byte[] pdf = pdfWith("Hemoglobin 14.2 g/dL");
         assertThrows(BadRequestException.class, () -> reportExtractionService.extractNewReport(
-                pdfWith("Hemoglobin 14.2 g/dL"), "report.pdf", null));
+                pdf, "report.pdf", null));
     }
 
     @Test
-    void extractNewReport_throwsWhenGivenUserIsMissing() throws IOException {
+    void extractNewReportThrowsWhenGivenUserIsMissing() {
         when(userRepository.findById(9L)).thenReturn(Optional.empty());
 
+        byte[] pdf = pdfWith("Hemoglobin 14.2 g/dL");
         assertThrows(NotFoundException.class, () -> reportExtractionService.extractNewReport(
-                pdfWith("Hemoglobin 14.2 g/dL"), "report.pdf", 9L));
+                pdf, "report.pdf", 9L));
     }
 
     @Test
-    void extractNewReport_throwsWhenNoParametersMatch() throws IOException {
+    void extractNewReportThrowsWhenNoParametersMatch() {
         User user = new User();
         user.setId(1L);
         when(userRepository.findFirstByOrderByIdAsc()).thenReturn(Optional.of(user));
 
+        byte[] pdf = pdfWith("Unknown Marker 1.0 mmol/L");
         assertThrows(BadRequestException.class, () -> reportExtractionService.extractNewReport(
-                pdfWith("Unknown Marker 1.0 mmol/L"), "report.pdf", null));
+                pdf, "report.pdf", null));
         verify(bloodTestRepository, never()).save(any(BloodTest.class));
     }
 
     @Test
-    void extractResults_keepsOnlyFirstResultPerParameter() throws IOException {
+    void extractResultsKeepsOnlyFirstResultPerParameter() {
         BloodTest bloodTest = new BloodTest();
         bloodTest.setId(1L);
         BloodParameter hemoglobin = parameter("Hemoglobin", "g/dL");
@@ -328,7 +337,7 @@ class ReportExtractionServiceImplTest {
     }
 
     @Test
-    void extractResults_capturesQualitativeAndHematologySections() throws IOException {
+    void extractResultsCapturesQualitativeAndHematologySections() {
         BloodTest bloodTest = new BloodTest();
         bloodTest.setId(1L);
         Map<String, BloodParameter> catalog = Map.of(
@@ -356,6 +365,68 @@ class ReportExtractionServiceImplTest {
         assertEquals(7.8, results.get(1).getValue(), 0.001);
     }
 
+    @Test
+    void extractResultsRestoresDroppedDecimalForLymAndWbc() {
+        BloodTest bloodTest = new BloodTest();
+        bloodTest.setId(1L);
+        Map<String, BloodParameter> catalog = Map.of(
+                "lym", parameter("LYM", "10^9/L"),
+                "wbc", parameter("WBC", "10^9/L"));
+
+        when(bloodTestRepository.findById(1L)).thenReturn(Optional.of(bloodTest));
+        when(bloodParameterRepository.findByNameIgnoreCase(anyString())).thenAnswer(call -> Optional.ofNullable(
+                catalog.get(((String) call.getArgument(0)).toLowerCase(Locale.ROOT))));
+        when(ocrService.extractText(any())).thenReturn("""
+                LYM 14 1.1-3.2
+                WBC 43 3.7-10
+                """);
+
+        List<BloodTestResult> results = reportExtractionService.extractResults(1L, jpegBytes());
+
+        assertEquals(2, results.size());
+        assertEquals("LYM", results.get(0).getParameter().getName());
+        assertEquals("1.4", results.get(0).getRawValue());
+        assertEquals(1.4, results.get(0).getValue(), 0.001);
+        assertEquals("WBC", results.get(1).getParameter().getName());
+        assertEquals("4.3", results.get(1).getRawValue());
+        assertEquals(4.3, results.get(1).getValue(), 0.001);
+    }
+
+    @Test
+    void extractResultsParsesLymAndGranPercentRows() {
+        BloodTest bloodTest = new BloodTest();
+        bloodTest.setId(1L);
+        Map<String, BloodParameter> catalog = Map.of(
+                "lym", parameter("LYM", "10^9/L"),
+                "lym%", parameter("LYM%", "%"),
+                "gran", parameter("GRAN", "10^9/L"),
+                "gran%", parameter("GRAN%", "%"));
+
+        when(bloodTestRepository.findById(1L)).thenReturn(Optional.of(bloodTest));
+        when(bloodParameterRepository.findByNameIgnoreCase(anyString())).thenAnswer(call -> Optional.ofNullable(
+                catalog.get(((String) call.getArgument(0)).toLowerCase(Locale.ROOT))));
+        when(ocrService.extractText(any())).thenReturn("""
+                LYM# (10*3/uL) 3.5 0.8-4
+                LYM% (%) 4444 20 - 40
+                GRAN# (10*3/uL) 3.9 2-7
+                GRAN% (%) v 49.9 50 - 70
+                """);
+
+        List<BloodTestResult> results = reportExtractionService.extractResults(1L, jpegBytes());
+
+        assertEquals(4, results.size());
+        assertEquals("LYM", results.get(0).getParameter().getName());
+        assertEquals(3.5, results.get(0).getValue(), 0.001);
+        assertEquals("LYM%", results.get(1).getParameter().getName());
+        assertEquals("44.4", results.get(1).getRawValue());
+        assertEquals(44.4, results.get(1).getValue(), 0.001);
+        assertEquals("GRAN", results.get(2).getParameter().getName());
+        assertEquals(3.9, results.get(2).getValue(), 0.001);
+        assertEquals("GRAN%", results.get(3).getParameter().getName());
+        assertEquals("49.9", results.get(3).getRawValue());
+        assertEquals(49.9, results.get(3).getValue(), 0.001);
+    }
+
     private byte[] jpegBytes() {
         return new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0, 0x10, 'J', 'F', 'I', 'F'};
     }
@@ -367,7 +438,7 @@ class ReportExtractionServiceImplTest {
         return parameter;
     }
 
-    private byte[] pdfWith(String... lines) throws IOException {
+    private byte[] pdfWith(String... lines) {
         try (PDDocument document = new PDDocument()) {
             PDPage page = new PDPage();
             document.addPage(page);
@@ -384,6 +455,8 @@ class ReportExtractionServiceImplTest {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             document.save(out);
             return out.toByteArray();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 }

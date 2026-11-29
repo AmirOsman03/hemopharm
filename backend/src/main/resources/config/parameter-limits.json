@@ -6,9 +6,9 @@
   "Креатинин": { "minLimit": 72.0, "maxLimit": 127.0, "category": "Деградациони продукти", "unit": "µmol/L" },
   "ALT": { "minLimit": 9.0, "maxLimit": 43.0, "category": "Ензимски статус", "unit": "U/L" },
   "AST": { "minLimit": 10.0, "maxLimit": 34.0, "category": "Ензимски статус", "unit": "U/L" },
-  "Серумско железо": { "minLimit": 10.6, "maxLimit": 22.3, "category": "Електролитен статус", "unit": "µmol/L" },
+  "Серумско железо": { "minLimit": 6.60, "maxLimit": 26.0, "category": "Електролитен статус", "unit": "µmol/L" },
 
-  "Специфична тежина": { "minLimit": 1.01, "maxLimit": 1.03, "category": "Уринарен статус", "unit": null },
+  "Специфична тежина": { "minLimit": 1.01, "maxLimit": 1.025, "category": "Уринарен статус", "unit": null },
   "pH": { "minLimit": 4.8, "maxLimit": 7.2, "category": "Уринарен статус", "unit": null },
   "Леукоцити": { "minLimit": null, "maxLimit": null, "category": "Уринарен статус", "unit": null, "referenceText": "негативен" },
   "Еритроцити": { "minLimit": null, "maxLimit": null, "category": "Уринарен статус", "unit": null, "referenceText": "негативен" },
@@ -28,13 +28,15 @@
   "Седимент - Еритроцити": { "minLimit": null, "maxLimit": null, "category": "Уринарен статус", "unit": null, "referenceText": "негативен" },
 
   "Седиментација": { "minLimit": null, "maxLimit": 20.0, "category": "Хематолошки статус", "unit": "mm" },
-  "WBC": { "minLimit": 3.7, "maxLimit": 10.0, "category": "Хематолошки статус", "unit": "10^9/L" },
+  "WBC": { "minLimit": 3.9, "maxLimit": 10.4, "category": "Хематолошки статус", "unit": "10^9/L" },
   "LYM": { "minLimit": 0.8, "maxLimit": 4.0, "category": "Хематолошки статус", "unit": "10^9/L" },
   "MID": { "minLimit": 0.1, "maxLimit": 1.5, "category": "Хематолошки статус", "unit": "10^9/L" },
   "GRAN": { "minLimit": 2.0, "maxLimit": 7.0, "category": "Хематолошки статус", "unit": "10^9/L" },
+  "LYM%": { "minLimit": 20.0, "maxLimit": 40.0, "category": "Хематолошки статус", "unit": "%" },
+  "GRAN%": { "minLimit": 50.0, "maxLimit": 70.0, "category": "Хематолошки статус", "unit": "%" },
   "RBC": { "minLimit": 4.5, "maxLimit": 5.8, "category": "Хематолошки статус", "unit": "10^12/L" },
-  "HGB": { "minLimit": 14.0, "maxLimit": 18.0, "category": "Хематолошки статус", "unit": "g/dL" },
-  "HCT": { "minLimit": 40.0, "maxLimit": 53.0, "category": "Хематолошки статус", "unit": "%" },
+  "HGB": { "minLimit": 12.0, "maxLimit": 16.0, "category": "Хематолошки статус", "unit": "g/dL" },
+  "HCT": { "minLimit": 36.0, "maxLimit": 48.0, "category": "Хематолошки статус", "unit": "%" },
   "MCV": { "minLimit": 80.0, "maxLimit": 100.0, "category": "Хематолошки статус", "unit": "fL" },
   "MCH": { "minLimit": 27.0, "maxLimit": 34.0, "category": "Хематолошки статус", "unit": "pg" },
   "MCHC": { "minLimit": 32.0, "maxLimit": 36.0, "category": "Хематолошки статус", "unit": "g/dL" },
@@ -43,7 +45,5 @@
   "PLT": { "minLimit": 150.0, "maxLimit": 390.0, "category": "Хематолошки статус", "unit": "10^9/L" },
   "MPV": { "minLimit": 6.5, "maxLimit": 12.0, "category": "Хематолошки статус", "unit": "fL" },
   "PDW": { "minLimit": 15.0, "maxLimit": 17.0, "category": "Хематолошки статус", "unit": "fL" },
-  "PCT": { "minLimit": 0.108, "maxLimit": 0.282, "category": "Хематолошки статус", "unit": "%" },
-  "P-LCC": { "minLimit": null, "maxLimit": null, "category": "Хематолошки статус", "unit": "10^9/L" },
-  "P-LCR": { "minLimit": null, "maxLimit": null, "category": "Хематолошки статус", "unit": "%" }
+  "PCT": { "minLimit": 0.108, "maxLimit": 0.282, "category": "Хематолошки статус", "unit": "%" }
 }

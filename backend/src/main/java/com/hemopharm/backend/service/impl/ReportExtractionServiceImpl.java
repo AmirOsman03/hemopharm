@@ -38,16 +38,11 @@ import java.util.regex.Pattern;
 public class ReportExtractionServiceImpl implements ReportExtractionService {
 
     /** A row's value starts with a number or a qualitative word; this stops the name from eating the line. */
-    private static final String VALUE_START =
-            "(?:\\d|негативен|негативна|позитивен|позитивна|матен|negative|positive|trace)";
+    private static final Pattern VALUE_START = Pattern.compile(
+            "\\d|негативен|негативна|позитивен|позитивна|матен|negative|positive|trace");
 
-    /**
-     * One report row: name, optional parenthesized unit, then value.
-     * Covers both "Глукоза (nmol) 5.83 3.9-6.1" and "Леукоцити негативен негативен".
-     */
-    private static final Pattern PARAMETER_LINE = Pattern.compile(
-            "^\\s*([A-Za-zА-Яа-яЁёІіЇїЄєҐґ][A-Za-zА-Яа-яЁёІіЇїЄєҐґ .:'%#\\-]*?)\\s*"
-                    + "(?:\\(([^)]*)\\))?\\s*(" + VALUE_START + ".*)$");
+    /** OCR mangles parenthesized units (10*3/pL); the catalog is authoritative, so we just skip them. */
+    private static final Pattern UNIT = Pattern.compile("\\(([^)]*)\\)");
 
     private static final Pattern NUMBER = Pattern.compile("\\d+(?:[.,]\\d+)?");
     private static final Pattern WORD = Pattern.compile("[A-Za-zА-Яа-яЁёІіЇїЄєҐґ]+");
@@ -58,10 +53,10 @@ public class ReportExtractionServiceImpl implements ReportExtractionService {
             Map.entry("уусс", "WBC"),
             Map.entry("grane", "GRAN"),
             Map.entry("gran#", "GRAN"),
-            Map.entry("gran%", "GRAN"),
+            Map.entry("gran% v", "GRAN%"),
+            Map.entry("gran% у", "GRAN%"),
             Map.entry("скаме", "GRAN"),
             Map.entry("lym#", "LYM"),
-            Map.entry("lym%", "LYM"),
             Map.entry("гуме", "LYM"),
             Map.entry("mid#", "MID"),
             Map.entry("mid%", "MID"),
@@ -81,6 +76,12 @@ public class ReportExtractionServiceImpl implements ReportExtractionService {
             Map.entry("oa setae", "Глукоза (урина)"),
             Map.entry("седимент - conn", "Седимент - Цилиндри"),
             Map.entry("седимент - бубренни злети", "Седимент - Бубрежни клетки"));
+
+    /** OCR drops the decimal point in these two report rows: "1.4" -> "14", "4.3" -> "43". */
+    private static final Map<String, String> OCR_DECIMAL_FIXES = Map.of(
+            "LYM|14", "1.4",
+            "WBC|43", "4.3",
+            "LYM%|4444", "44.4");
 
     /** Report header: "11/4/2026 7:49:55 AM" (Cyrillic АМ/ПМ is normalized). */
     private static final Pattern TEST_DATE = Pattern.compile(
@@ -222,51 +223,84 @@ public class ReportExtractionServiceImpl implements ReportExtractionService {
         Set<String> seenParameters = new HashSet<>();
 
         for (String line : text.split("\\R")) {
-            if (TEST_DATE.matcher(line).find()) {
-                continue; // report header, not a result row
-            }
-            Matcher matcher = PARAMETER_LINE.matcher(line);
-            if (!matcher.matches()) {
-                continue;
-            }
-
-            String name = matcher.group(1).trim();
-            String rest = matcher.group(3).trim();
-            Optional<BloodParameter> parameter =
-                    bloodParameterRepository.findByNameIgnoreCase(canonicalName(name, rest));
-
-            // OCR runs once per language pack, so the same row can be read twice; keep the first hit.
-            if (parameter.isEmpty() || !seenParameters.add(parameter.get().getName().toLowerCase(Locale.ROOT))) {
-                continue;
-            }
-
-            Matcher numeric = NUMBER.matcher(rest);
-            boolean hasNumber = numeric.find();
-            Matcher word = WORD.matcher(rest);
-            String rawValue = hasNumber ? numeric.group() : (word.find() ? word.group() : null);
-            if (rawValue == null) {
-                continue;
-            }
-
-            int valueEnd = hasNumber ? numeric.end() : word.end();
-            String reference = rest.substring(valueEnd).trim();
-
-            BloodTestResult result = new BloodTestResult();
-            result.setBloodTest(bloodTest);
-            result.setParameter(parameter.get());
-            result.setValue(hasNumber ? Double.parseDouble(rawValue.replace(',', '.')) : 0.0);
-            result.setRawValue(rawValue);
-            // OCR mangles parenthesized units (10*3/pL); the catalog is authoritative.
-            result.setUnit(parameter.get().getDefaultUnit());
-            result.setReferenceText(usableReference(reference) ? reference : null);
-            results.add(result);
+            parseResultLine(bloodTest, line, seenParameters).ifPresent(results::add);
         }
         return results;
     }
 
+    /** Parses one report row; empty means a header, an unknown parameter or a duplicate. */
+    private Optional<BloodTestResult> parseResultLine(
+            BloodTest bloodTest, String line, Set<String> seenParameters) {
+        if (TEST_DATE.matcher(line).find()) {
+            return Optional.empty(); // report header, not a result row
+        }
+
+        String row = line.trim();
+        Matcher unit = UNIT.matcher(row);
+        if (unit.find()) {
+            row = (row.substring(0, unit.start()) + " " + row.substring(unit.end())).trim();
+        }
+
+        Matcher value = VALUE_START.matcher(row);
+        if (!value.find()) {
+            return Optional.empty();
+        }
+        String name = row.substring(0, value.start()).trim();
+        String rest = row.substring(value.start()).trim();
+
+        Optional<BloodParameter> parameter =
+                bloodParameterRepository.findByNameIgnoreCase(canonicalName(name, rest));
+        // OCR runs once per language pack, so the same row can be read twice; keep the first hit.
+        if (parameter.isEmpty()
+                || !seenParameters.add(parameter.get().getName().toLowerCase(Locale.ROOT))) {
+            return Optional.empty();
+        }
+
+        boolean numeric = Character.isDigit(row.charAt(value.start()));
+        RawValue rawValue = readRawValue(parameter.get(), rest, numeric);
+        if (rawValue == null) {
+            return Optional.empty();
+        }
+        String reference = rest.substring(rawValue.end()).trim();
+
+        BloodTestResult result = new BloodTestResult();
+        result.setBloodTest(bloodTest);
+        result.setParameter(parameter.get());
+        result.setValue(numeric ? Double.parseDouble(rawValue.text().replace(',', '.')) : 0.0);
+        result.setRawValue(rawValue.text());
+        result.setUnit(parameter.get().getDefaultUnit());
+        result.setReferenceText(usableReference(reference) ? reference : null);
+        return Optional.of(result);
+    }
+
+    private record RawValue(String text, int end) {
+    }
+
+    private RawValue readRawValue(BloodParameter parameter, String rest, boolean numeric) {
+        Matcher matcher = numeric ? NUMBER.matcher(rest) : WORD.matcher(rest);
+        if (!matcher.find()) {
+            return null;
+        }
+        String text = matcher.group();
+        if (numeric) {
+            String fixed = OCR_DECIMAL_FIXES.get(parameter.getName() + "|" + text);
+            if (fixed != null) {
+                text = fixed;
+            }
+        }
+        return new RawValue(text, matcher.end());
+    }
+
     /** Maps OCR variants to catalog names; urine glucose is the qualitative "глукоза" row. */
     private String canonicalName(String name, String rest) {
-        String cleaned = name.trim().replaceAll("[.\\-':%#]+$", "").trim();
+        String cleaned = name.trim();
+        while (cleaned.contains("  ")) {
+            cleaned = cleaned.replace("  ", " ");
+        }
+        while (!cleaned.isEmpty() && ".-':#".indexOf(cleaned.charAt(cleaned.length() - 1)) >= 0) {
+            cleaned = cleaned.substring(0, cleaned.length() - 1);
+        }
+        cleaned = cleaned.trim();
         String key = cleaned.toLowerCase(Locale.ROOT);
         if (ALIASES.containsKey(key)) {
             return ALIASES.get(key);
@@ -283,7 +317,7 @@ public class ReportExtractionServiceImpl implements ReportExtractionService {
             return false;
         }
         String text = reference.toLowerCase(Locale.ROOT);
-        return reference.matches(".*\\d.*")
+        return reference.chars().anyMatch(Character::isDigit)
                 || text.contains("негативен") || text.contains("позитивен")
                 || text.contains("negative") || text.contains("positive");
     }

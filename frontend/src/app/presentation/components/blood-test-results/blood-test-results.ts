@@ -53,13 +53,11 @@ export class BloodTestResults {
   readonly counts = computed<ReportCounts>(() => ({
     all: this.allViews().length,
     abnormal: this.attention().length,
-    borderline: this.allViews().filter((view) => view.status === 'BORDERLINE').length,
   }));
 
   readonly filterOptions = computed<FilterOption[]>(() => [
     { label: `All (${this.counts().all})`, value: 'all' },
     { label: `Abnormal (${this.counts().abnormal})`, value: 'abnormal' },
-    { label: `Borderline (${this.counts().borderline})`, value: 'borderline' },
   ]);
 
   readonly visibleViews = computed(() => {
@@ -67,9 +65,7 @@ export class BloodTestResults {
     const query = this.search().trim().toLowerCase();
     return this.allViews().filter((view) => {
       const matchesFilter =
-        filter === 'all' ||
-        (filter === 'abnormal' && isOutOfRange(view.status)) ||
-        (filter === 'borderline' && view.status === 'BORDERLINE');
+        filter === 'all' || (filter === 'abnormal' && isOutOfRange(view.status));
       return matchesFilter && (!query || view.name.toLowerCase().includes(query));
     });
   });

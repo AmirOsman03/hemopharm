@@ -5,7 +5,6 @@ import { BloodTest } from '../../../domain/models/blood-test.model';
 export interface ReportCounts {
   all: number;
   abnormal: number;
-  borderline: number;
 }
 
 @Component({

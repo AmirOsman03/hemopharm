@@ -6,8 +6,6 @@ export function tagLabel(status: ResultStatus): string {
       return 'HIGH ▲';
     case 'LOW':
       return 'LOW ▼';
-    case 'BORDERLINE':
-      return 'BORDERLINE';
     case 'ABNORMAL':
       return 'ABNORMAL';
     default:
@@ -17,8 +15,6 @@ export function tagLabel(status: ResultStatus): string {
 
 export function tagClass(status: ResultStatus): string {
   switch (status) {
-    case 'BORDERLINE':
-      return 'bg-amber-50 text-amber-700 border border-amber-200/80';
     case 'HIGH':
     case 'LOW':
     case 'ABNORMAL':
