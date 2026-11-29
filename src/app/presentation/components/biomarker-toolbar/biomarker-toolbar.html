@@ -1,0 +1,54 @@
+<div class="sticky top-0 z-20 border-b border-slate-200/80 bg-slate-50/90 backdrop-blur-md">
+  <div class="flex flex-wrap items-center gap-2 px-4 py-2">
+    <div class="inline-flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+      @for (opt of filterOptions(); track opt.value) {
+        <button
+          type="button"
+          (click)="filterChange.emit(opt.value)"
+          class="rounded-md px-2.5 py-1 text-sm font-medium transition-colors"
+          [class.bg-white]="filter() === opt.value"
+          [class.text-slate-900]="filter() === opt.value"
+          [class.shadow-xs]="filter() === opt.value"
+          [class.text-slate-600]="filter() !== opt.value"
+          [class.hover:text-slate-800]="filter() !== opt.value"
+        >{{ opt.label }}</button>
+      }
+    </div>
+
+    <div class="relative min-w-[12rem] flex-1">
+      <svg class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" stroke-linecap="round" />
+      </svg>
+      <input
+        #searchInput
+        type="search"
+        [value]="search()"
+        (input)="onSearch($any($event.target).value)"
+        placeholder="Search biomarkers…"
+        aria-label="Search biomarkers"
+        class="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-9 pr-8 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+      />
+      @if (search()) {
+        <button
+          type="button"
+          (click)="clear()"
+          aria-label="Clear search"
+          class="absolute right-2 top-1/2 grid size-5 -translate-y-1/2 place-items-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+        >×</button>
+      }
+    </div>
+
+    <button type="button" (click)="toggleAll.emit()" class="ml-auto text-sm font-medium text-teal-800 hover:text-teal-900">
+      {{ allExpanded() ? 'Collapse all' : 'Expand all' }}
+    </button>
+  </div>
+
+  <div class="hidden px-4 pb-2 md:block">
+    <div class="flex text-[11px] font-medium uppercase tracking-wide text-slate-500">
+      <div class="w-[40%] pr-2">Parameter</div>
+      <div class="w-[20%] pr-2">Value</div>
+      <div class="w-[24%] pr-2">Reference</div>
+      <div class="w-[16%]">Status</div>
+    </div>
+  </div>
+</div>

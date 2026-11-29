@@ -1,0 +1,38 @@
+@if (loading()) {
+  <app-results-loading />
+} @else if (report(); as test) {
+  <div class="space-y-3">
+    <app-report-summary [report]="test" [counts]="counts()" (summary)="openSummary()" (back)="back.emit()" />
+    <app-attention-list [items]="attention()" (select)="openResult($event)" />
+    <app-biomarker-toolbar
+      [filterOptions]="filterOptions()"
+      [filter]="filter()"
+      [search]="search()"
+      [allExpanded]="allExpanded()"
+      (filterChange)="filter.set($event)"
+      (searchChange)="search.set($event)"
+      (toggleAll)="toggleAll()"
+    />
+    <app-biomarker-list
+      [groups]="groups()"
+      [collapsed]="collapsed()"
+      (toggleCategory)="toggleCategory($event)"
+      (select)="openResult($event)"
+    />
+    @if (groups().length === 0) {
+      <app-results-empty (reset)="resetFilters()" />
+    }
+    @if (test.latestAnalysis; as analysis) {
+      <app-report-analysis [analysis]="analysis" />
+    }
+  </div>
+
+  <app-result-drawer
+    [open]="drawerOpen()"
+    [selected]="selected()"
+    [summaryOpen]="summaryOpen()"
+    [report]="test"
+    [counts]="counts()"
+    (closed)="closeDrawer()"
+  />
+}

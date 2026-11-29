@@ -1,0 +1,23 @@
+<section class="relative overflow-hidden rounded-3xl border border-white/70 bg-white/85 p-6 shadow-xl shadow-teal-950/10 backdrop-blur-sm sm:p-8">
+  <div class="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full bg-teal-300/30 blur-3xl"></div>
+  <div class="pointer-events-none absolute -bottom-24 -left-16 size-72 rounded-full bg-rose-300/20 blur-3xl"></div>
+
+  <div class="relative mx-auto max-w-2xl text-center">
+    <span class="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-medium text-teal-800">
+      <span class="size-1.5 rounded-full bg-teal-500"></span>
+      Instant lab report insights
+    </span>
+
+    <h1 class="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+      Lab results,
+      <span class="bg-gradient-to-r from-teal-700 to-emerald-500 bg-clip-text text-transparent">made clear.</span>
+    </h1>
+    <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
+      Drop in a PDF or photo of your blood test. We extract every value, group it by category, and flag what matters — in seconds.
+    </p>
+
+    <div class="mt-6">
+      <app-upload [loading]="loading()" [error]="error()" (file)="file.emit($event)" />
+    </div>
+  </div>
+</section>

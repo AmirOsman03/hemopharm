@@ -1,0 +1,24 @@
+@if (items().length > 0) {
+  <section class="rounded-xl border border-amber-200/80 bg-amber-50/60 p-3">
+    <div class="flex items-center gap-2">
+      <svg class="size-4 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M12 9v4m0 4h.01M10.3 3.9L2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <h3 class="text-sm font-semibold text-amber-900">Requires attention</h3>
+      <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium tabular-nums text-amber-800">{{ items().length }}</span>
+    </div>
+    <div class="mt-2 flex flex-wrap gap-1.5">
+      @for (view of items(); track view.id) {
+        <button
+          type="button"
+          (click)="select.emit(view)"
+          class="flex items-center gap-1.5 rounded-lg border border-amber-200/80 bg-white px-2.5 py-1.5 text-left text-sm transition hover:bg-amber-50"
+        >
+          <span class="font-medium text-slate-800">{{ view.name }}</span>
+          <span class="tabular-nums text-slate-500">{{ view.displayValue }}@if (view.unit) { {{ view.unit }} }</span>
+          <span [class]="'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ' + tagClass(view.status)">{{ tagLabel(view.status) }}</span>
+        </button>
+      }
+    </div>
+  </section>
+}
