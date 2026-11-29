@@ -1,17 +1,15 @@
 {
-  "name": "hemopharm",
+  "name": "frontend",
   "version": "0.0.0",
-  "private": true,
-  "packageManager": "npm@11.17.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve --host 127.0.0.1 --port 4200",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test",
-    "start:backend": "./mvnw spring-boot:run",
-    "test:backend": "./mvnw test"
+    "test": "ng test"
   },
+  "private": true,
+  "packageManager": "npm@11.17.0",
   "dependencies": {
     "@angular/cdk": "^22.3.0",
     "@angular/common": "^22.3.0",
