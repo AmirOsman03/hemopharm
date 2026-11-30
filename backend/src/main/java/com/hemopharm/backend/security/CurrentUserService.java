@@ -36,7 +36,7 @@ public class CurrentUserService {
         }
 
         return userRepository.findByEmailIgnoreCase(email)
-                .orElseGet(() -> userRepository.save(newUser(email, displayName(token.getToken().getClaims()))));
+                .orElseGet(() -> userRepository.save(newUser(email, displayName(token.getToken().getClaims(), email))));
     }
 
     private User newUser(String email, String name) {
@@ -47,13 +47,14 @@ public class CurrentUserService {
         return user;
     }
 
-    private String displayName(Map<String, Object> claims) {
+    private String displayName(Map<String, Object> claims, String email) {
         if (claims.get("user_metadata") instanceof Map<?, ?> metadata) {
             Object name = metadata.get("full_name") != null ? metadata.get("full_name") : metadata.get("name");
             if (name != null && !name.toString().isBlank()) {
                 return name.toString();
             }
         }
-        return claims.get("email").toString().split("@")[0];
+        int at = email.indexOf('@');
+        return at > 0 ? email.substring(0, at) : email;
     }
 }
