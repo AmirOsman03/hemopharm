@@ -1,9 +1,39 @@
-<div
-  class="mx-auto flex min-h-screen max-w-4xl flex-col gap-4 p-4 sm:p-6"
-  [class.justify-center]="!report() && !loading()"
->
-  @if (!report() && !loading()) {
-    <app-hero [loading]="loading()" [error]="error()" (file)="onFile($event)" />
-  }
-  <app-results [report]="report()" [loading]="loading()" (back)="reset()" />
-</div>
+@if (!auth.ready()) {
+  <div class="grid min-h-screen place-items-center text-sm text-slate-500">Loading…</div>
+} @else if (!auth.session()) {
+  <div class="mx-auto flex min-h-screen max-w-4xl flex-col justify-center gap-4 p-4 sm:p-6">
+    @if (showLogin()) {
+      <app-login />
+      <button
+        type="button"
+        (click)="showLogin.set(false)"
+        class="mx-auto text-sm font-medium text-slate-500 transition-colors hover:text-slate-800"
+      >
+        Back to home
+      </button>
+    } @else {
+      <app-hero [signedIn]="false" (signIn)="showLogin.set(true)" />
+    }
+  </div>
+} @else {
+  <div
+    class="mx-auto flex min-h-screen max-w-4xl flex-col gap-4 p-4 sm:p-6"
+    [class.justify-center]="!report() && !loading()"
+  >
+    <header class="flex items-center justify-between gap-3 text-sm">
+      <span class="truncate font-medium text-slate-600">{{ auth.email() }}</span>
+      <button
+        type="button"
+        (click)="onSignOut()"
+        class="rounded-lg px-2 py-1 font-medium text-slate-500 transition-colors hover:bg-white/70 hover:text-slate-800"
+      >
+        Sign out
+      </button>
+    </header>
+
+    @if (!report() && !loading()) {
+      <app-hero [loading]="loading()" [error]="error()" (file)="onFile($event)" />
+    }
+    <app-results [report]="report()" [loading]="loading()" (back)="reset()" />
+  </div>
+}

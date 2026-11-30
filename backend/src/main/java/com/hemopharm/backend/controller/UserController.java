@@ -2,6 +2,7 @@ package com.hemopharm.backend.controller;
 
 import com.hemopharm.backend.dto.BloodTestResponse;
 import com.hemopharm.backend.model.User;
+import com.hemopharm.backend.security.CurrentUserService;
 import com.hemopharm.backend.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,6 +18,12 @@ import java.util.List;
 public class UserController {
 
     private final UserService userService;
+    private final CurrentUserService currentUserService;
+
+    @GetMapping("/me")
+    public User me() {
+        return currentUserService.require();
+    }
 
     @GetMapping
     public List<User> getUsers() {

@@ -38,8 +38,6 @@ public class BloodTest {
 
     private String laboratoryName;
 
-    private LocalDateTime testDate;
-
     @Column(nullable = false)
     private LocalDateTime uploadDate;
 

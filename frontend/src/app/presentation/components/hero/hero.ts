@@ -7,7 +7,9 @@ import { Upload } from '../upload/upload';
   templateUrl: './hero.html',
 })
 export class Hero {
+  readonly signedIn = input(true);
   readonly loading = input(false);
   readonly error = input<string | null>(null);
   readonly file = output<File>();
+  readonly signIn = output<void>();
 }

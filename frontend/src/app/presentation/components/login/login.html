@@ -1,0 +1,46 @@
+<section class="mx-auto w-full max-w-sm rounded-3xl border border-white/70 bg-white/85 p-6 shadow-xl shadow-teal-950/10 backdrop-blur-sm">
+  <h1 class="text-xl font-bold tracking-tight text-slate-900">Sign in</h1>
+  <p class="mt-1 text-sm text-slate-600">Use your lab account to see your reports.</p>
+
+  <form class="mt-5 flex flex-col gap-3" (ngSubmit)="submit()">
+    <label class="flex flex-col gap-1 text-sm font-medium text-slate-700">
+      Email
+      <input
+        type="email"
+        name="email"
+        autocomplete="email"
+        required
+        placeholder="admin@hemopharm.local"
+        [(ngModel)]="email"
+        class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1 text-sm font-medium text-slate-700">
+      Password
+      <input
+        type="password"
+        name="password"
+        autocomplete="current-password"
+        required
+        [(ngModel)]="password"
+        class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200"
+      />
+    </label>
+
+    @if (error()) {
+      <p class="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">{{ error() }}</p>
+    }
+
+    <button
+      type="submit"
+      [disabled]="busy()"
+      class="mt-1 flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 font-semibold text-white transition-colors hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      @if (busy()) {
+        <span class="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"></span>
+      }
+      Sign in
+    </button>
+  </form>
+</section>

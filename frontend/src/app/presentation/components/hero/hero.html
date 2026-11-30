@@ -17,7 +17,17 @@
     </p>
 
     <div class="mt-6">
-      <app-upload [loading]="loading()" [error]="error()" (file)="file.emit($event)" />
+      @if (signedIn()) {
+        <app-upload [loading]="loading()" [error]="error()" (file)="file.emit($event)" />
+      } @else {
+        <button
+          type="button"
+          (click)="signIn.emit()"
+          class="rounded-xl bg-teal-600 px-5 py-2.5 font-semibold text-white transition-colors hover:bg-teal-700"
+        >
+          Sign in to upload a report
+        </button>
+      }
     </div>
   </div>
 </section>
