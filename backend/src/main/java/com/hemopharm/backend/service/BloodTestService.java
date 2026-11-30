@@ -8,5 +8,9 @@ public interface BloodTestService {
 
     List<BloodTest> getBloodTests();
 
+    List<BloodTest> getBloodTests(Long userId);
+
     BloodTest getBloodTest(Long id);
+
+    BloodTest getBloodTest(Long id, Long userId);
 }

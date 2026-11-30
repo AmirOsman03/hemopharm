@@ -21,8 +21,23 @@ public class BloodTestServiceImpl implements BloodTestService {
     }
 
     @Override
+    public List<BloodTest> getBloodTests(Long userId) {
+        return bloodTestRepository.findByUserId(userId);
+    }
+
+    @Override
     public BloodTest getBloodTest(Long id) {
         return bloodTestRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Blood test " + id + " not found"));
+    }
+
+    @Override
+    public BloodTest getBloodTest(Long id, Long userId) {
+        BloodTest bloodTest = getBloodTest(id);
+        if (!bloodTest.getUser().getId().equals(userId)) {
+            // Same 404 as a missing test: don't reveal that someone else's test exists.
+            throw new NotFoundException("Blood test " + id + " not found");
+        }
+        return bloodTest;
     }
 }

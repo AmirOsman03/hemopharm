@@ -3,7 +3,6 @@ export interface BloodTest {
   id: number;
   fileName: string;
   laboratoryName: string | null;
-  testDate: string | null;
   uploadDate: string | null;
   status: 'PENDING' | 'COMPLETED' | 'FAILED';
   summaryStats: SummaryStats;

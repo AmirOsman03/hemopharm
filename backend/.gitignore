@@ -1,5 +1,6 @@
 HELP.md
 target/
+.env
 data/
 img_ref/
 .mvn/wrapper/maven-wrapper.jar

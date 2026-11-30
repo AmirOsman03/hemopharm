@@ -5,8 +5,10 @@ import com.hemopharm.backend.model.BloodTest;
 import com.hemopharm.backend.model.User;
 import com.hemopharm.backend.model.enums.BloodTestStatus;
 import com.hemopharm.backend.service.UserService;
+import com.hemopharm.backend.security.CurrentUserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -19,6 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(UserController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class UserControllerTest {
 
     @Autowired
@@ -26,6 +29,9 @@ class UserControllerTest {
 
     @MockitoBean
     private UserService userService;
+
+    @MockitoBean
+    private CurrentUserService currentUserService;
 
     @Test
     void getUsers_returnsUsersWithoutPassword() throws Exception {

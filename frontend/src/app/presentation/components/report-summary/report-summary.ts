@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 import { BloodTest } from '../../../domain/models/blood-test.model';
 
@@ -9,7 +8,6 @@ export interface ReportCounts {
 
 @Component({
   selector: 'app-report-summary',
-  imports: [DatePipe],
   templateUrl: './report-summary.html',
 })
 export class ReportSummary {

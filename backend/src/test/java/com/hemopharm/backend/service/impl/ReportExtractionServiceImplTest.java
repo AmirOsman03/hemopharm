@@ -25,8 +25,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.time.LocalDateTime;
-import java.time.Month;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -65,6 +63,8 @@ class ReportExtractionServiceImplTest {
 
         BloodParameter hemoglobin = parameter("Hemoglobin", "g/dL");
         BloodParameter glucose = parameter("Fasting Glucose", "mg/dL");
+        glucose.setMinLimit(70.0);
+        glucose.setMaxLimit(100.0);
 
         when(bloodTestRepository.findById(1L)).thenReturn(Optional.of(bloodTest));
         when(bloodParameterRepository.findByNameIgnoreCase("Hemoglobin")).thenReturn(Optional.of(hemoglobin));
@@ -86,6 +86,8 @@ class ReportExtractionServiceImplTest {
         assertEquals(105.0, results.get(1).getValue(), 0.001);
         assertEquals(bloodTest, results.get(0).getBloodTest());
         assertEquals(BloodTestStatus.COMPLETED, bloodTest.getStatus());
+        assertEquals(2, bloodTest.getTotalCount());
+        assertEquals(1, bloodTest.getAbnormalCount());
         verify(bloodTestRepository).save(bloodTest);
     }
 
@@ -255,6 +257,8 @@ class ReportExtractionServiceImplTest {
         assertEquals(1, created.getResults().size());
         assertEquals(14.2, created.getResults().get(0).getValue(), 0.001);
         assertEquals(created, created.getResults().get(0).getBloodTest());
+        assertEquals(1, created.getTotalCount());
+        assertEquals(0, created.getAbnormalCount());
         verify(bloodTestRepository).save(created);
     }
 
@@ -276,7 +280,7 @@ class ReportExtractionServiceImplTest {
     }
 
     @Test
-    void extractNewReportParsesTestDateFromReportHeader() {
+    void extractNewReportSkipsTheHeaderDateLine() {
         User user = new User();
         user.setId(1L);
 
@@ -288,7 +292,8 @@ class ReportExtractionServiceImplTest {
         BloodTest created = reportExtractionService.extractNewReport(
                 pdfWith("Date: 11/4/2026 7:49:55 AM", "Hemoglobin 14.2 g/dL"), "report.pdf", null);
 
-        assertEquals(LocalDateTime.of(2026, Month.APRIL, 11, 7, 49, 55), created.getTestDate());
+        assertEquals(1, created.getResults().size());
+        assertEquals("Hemoglobin", created.getResults().get(0).getParameter().getName());
     }
 
     @Test

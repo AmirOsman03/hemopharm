@@ -10,14 +10,12 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 
 /** API shape for a blood test; hides the JPA relationships. */
 public record BloodTestResponse(
         Long id,
         String fileName,
         String laboratoryName,
-        LocalDateTime testDate,
         LocalDateTime uploadDate,
         BloodTestStatus status,
         SummaryStats summaryStats,
@@ -54,7 +52,7 @@ public record BloodTestResponse(
                     result.getRawValue(),
                     result.getUnit(),
                     ReferenceRange.from(result),
-                    BloodTestResponse.flag(result.getValue(), result.getRawValue(), parameter));
+                    result.isAbnormal() ? ABNORMAL : NORMAL);
         }
     }
 
@@ -119,7 +117,6 @@ public record BloodTestResponse(
                 test.getId(),
                 test.getFileName(),
                 test.getLaboratoryName(),
-                test.getTestDate(),
                 test.getUploadDate(),
                 test.getStatus(),
                 new SummaryStats(results.size(), normalCount, results.size() - normalCount),
@@ -127,22 +124,5 @@ public record BloodTestResponse(
                 test.getAnalyses().stream()
                         .max(Comparator.comparing(Analysis::getAnalysisDate))
                         .orElse(null));
-    }
-
-    private static String flag(Double value, String rawValue, BloodParameter parameter) {
-        if (parameter == null) {
-            return NORMAL;
-        }
-        // Qualitative rows (e.g. "негативен") carry a 0.0 placeholder; judge them by their text.
-        if (rawValue != null && rawValue.chars().noneMatch(Character::isDigit)) {
-            String text = rawValue.toLowerCase(Locale.ROOT);
-            return text.contains("позитивен") || text.contains("positive") ? ABNORMAL : NORMAL;
-        }
-        if (value == null) {
-            return NORMAL;
-        }
-        boolean belowMin = parameter.getMinLimit() != null && value < parameter.getMinLimit();
-        boolean aboveMax = parameter.getMaxLimit() != null && value > parameter.getMaxLimit();
-        return belowMin || aboveMax ? ABNORMAL : NORMAL;
     }
 }

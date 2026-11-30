@@ -83,9 +83,9 @@ public class ReportExtractionServiceImpl implements ReportExtractionService {
             "WBC|43", "4.3",
             "LYM%|4444", "44.4");
 
-    /** Report header: "11/4/2026 7:49:55 AM" (Cyrillic АМ/ПМ is normalized). */
-    private static final Pattern TEST_DATE = Pattern.compile(
-            "(\\d{1,2})/(\\d{1,2})/(\\d{4})\\s+(\\d{1,2}):(\\d{2}):(\\d{2})\\s*([AaPpАаПп][MmМм])");
+    /** Report header date: "11/4/2026 7:49:55 AM" (Cyrillic АМ/ПМ). Skipped, not stored. */
+    private static final Pattern REPORT_DATE_LINE = Pattern.compile(
+            "\\d{1,2}/\\d{1,2}/\\d{4}\\s+\\d{1,2}:\\d{2}:\\d{2}\\s*([AaPpАаПп][MmМм])");
 
     private final BloodTestRepository bloodTestRepository;
     private final BloodParameterRepository bloodParameterRepository;
@@ -110,7 +110,7 @@ public class ReportExtractionServiceImpl implements ReportExtractionService {
         bloodTest.getResults().clear();
         bloodTest.getResults().addAll(results);
         bloodTest.setStatus(BloodTestStatus.COMPLETED);
-        parseTestDate(text).ifPresent(bloodTest::setTestDate);
+        updateCounts(bloodTest, results);
         bloodTestRepository.save(bloodTest);
         return results;
     }
@@ -130,37 +130,17 @@ public class ReportExtractionServiceImpl implements ReportExtractionService {
             throw new BadRequestException("No known blood parameters found in the uploaded document");
         }
 
-        bloodTest.setTestDate(parseTestDate(text).orElse(null));
         bloodTest.getResults().addAll(results);
         bloodTest.setStatus(BloodTestStatus.COMPLETED);
+        updateCounts(bloodTest, results);
         return bloodTestRepository.save(bloodTest);
     }
 
-    private Optional<LocalDateTime> parseTestDate(String text) {
-        Matcher matcher = TEST_DATE.matcher(text);
-        if (!matcher.find()) {
-            return Optional.empty();
-        }
-
-        String meridiem = matcher.group(7).toUpperCase()
-                .replace('А', 'A')
-                .replace('М', 'M')
-                .replace('П', 'P');
-        int hour = Integer.parseInt(matcher.group(4));
-        if ("AM".equals(meridiem) && hour == 12) {
-            hour = 0;
-        } else if ("PM".equals(meridiem) && hour < 12) {
-            hour += 12;
-        }
-
-        return Optional.of(LocalDateTime.of(
-                Integer.parseInt(matcher.group(3)),
-                Integer.parseInt(matcher.group(2)),
-                Integer.parseInt(matcher.group(1)),
-                hour,
-                Integer.parseInt(matcher.group(5)),
-                Integer.parseInt(matcher.group(6))));
+    private void updateCounts(BloodTest bloodTest, List<BloodTestResult> results) {
+        bloodTest.setTotalCount(results.size());
+        bloodTest.setAbnormalCount((int) results.stream().filter(BloodTestResult::isAbnormal).count());
     }
+
 
     private User resolveUser(Long userId) {
         if (userId != null) {
@@ -231,7 +211,7 @@ public class ReportExtractionServiceImpl implements ReportExtractionService {
     /** Parses one report row; empty means a header, an unknown parameter or a duplicate. */
     private Optional<BloodTestResult> parseResultLine(
             BloodTest bloodTest, String line, Set<String> seenParameters) {
-        if (TEST_DATE.matcher(line).find()) {
+        if (REPORT_DATE_LINE.matcher(line).find()) {
             return Optional.empty(); // report header, not a result row
         }
 

@@ -12,6 +12,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Data;
 
+import java.util.Locale;
+
 @Data
 @Entity
 @Table(name = "blood_test_results")
@@ -42,6 +44,21 @@ public class BloodTestResult {
 
     private String unit;
 
-    /** Status flag for the result value (e.g., NORMAL, LOW, HIGH). */
-    private String flag;
+    /** True when the value is outside the catalog limits (or a qualitative result reads positive). */
+    public boolean isAbnormal() {
+        if (parameter == null) {
+            return false;
+        }
+        // Qualitative rows (e.g. "негативен") carry a 0.0 placeholder; judge them by their text.
+        if (rawValue != null && rawValue.chars().noneMatch(Character::isDigit)) {
+            String text = rawValue.toLowerCase(Locale.ROOT);
+            return text.contains("позитивен") || text.contains("positive");
+        }
+        if (value == null) {
+            return false;
+        }
+        boolean belowMin = parameter.getMinLimit() != null && value < parameter.getMinLimit();
+        boolean aboveMax = parameter.getMaxLimit() != null && value > parameter.getMaxLimit();
+        return belowMin || aboveMax;
+    }
 }
