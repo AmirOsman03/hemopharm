@@ -8,14 +8,9 @@ import {
 } from '@lucide/angular';
 import type { LucideIconData } from '@lucide/angular';
 
-export type BottomNavIcon = 'heart' | 'heart-outline' | 'profile' | 'book' | 'more' | string;
-
 export interface BottomNavItem {
   id: string;
   label: string;
-  icon: BottomNavIcon;
-  /** Optional icon to show when the item is active. Falls back to `icon`. */
-  activeIcon?: BottomNavIcon;
   /** Optional route path for consumer-side navigation. */
   route?: string;
   /** Optional badge value (e.g. a count). Kept simple for future use. */
@@ -23,12 +18,11 @@ export interface BottomNavItem {
   disabled?: boolean;
 }
 
-/** Built-in icon map (Lucide icons). Easy to extend with more keys. */
+/** Icon per nav item id. Unknown ids fall back to the default icon. */
 const ICONS: Record<string, LucideIconData> = {
-  heart: LucideHeart.icon,
-  'heart-outline': LucideHeart.icon,
+  health: LucideHeart.icon,
   profile: LucideUserRound.icon,
-  book: LucideStethoscope.icon,
+  analysis: LucideStethoscope.icon,
   more: LucideEllipsis.icon,
 };
 
@@ -57,21 +51,13 @@ export class BottomNav {
     return item.id === this.activeId();
   }
 
-  iconName(item: BottomNavItem): BottomNavIcon {
-    if (this.isActive(item) && item.activeIcon) {
-      return item.activeIcon;
-    }
-    return item.icon;
-  }
-
   iconData(item: BottomNavItem): LucideIconData {
-    const name = this.iconName(item);
-    return ICONS[name] ?? FALLBACK_ICON;
+    return ICONS[item.id] ?? FALLBACK_ICON;
   }
 
   /** Used to style the filled-heart active state (pink fill + plum outline). */
   isFilledHeart(item: BottomNavItem): boolean {
-    return this.iconName(item) === 'heart';
+    return this.isActive(item) && item.id === 'health';
   }
 
   onSelect(item: BottomNavItem): void {

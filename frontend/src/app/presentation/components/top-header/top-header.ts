@@ -1,5 +1,5 @@
 import { Component, input, output } from '@angular/core';
-import { LucideDynamicIcon, LucideHouse, LucideSettings } from '@lucide/angular';
+import { LucideDynamicIcon, LucideMailOpen, LucideSettings } from '@lucide/angular';
 import type { LucideIconData } from '@lucide/angular';
 
 @Component({
@@ -13,7 +13,7 @@ export class TopHeader {
   readonly title = input('hemopharm');
 
   /** Lucide icon shown in the left circular button. */
-  readonly leftIcon = input<LucideIconData>(LucideHouse.icon);
+  readonly leftIcon = input<LucideIconData>(LucideMailOpen.icon);
 
   /** Lucide icon shown in the right circular button. */
   readonly rightIcon = input<LucideIconData>(LucideSettings.icon);

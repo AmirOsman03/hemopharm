@@ -26,10 +26,10 @@ export class App {
 
   readonly activeTab = signal('health');
   readonly navItems: BottomNavItem[] = [
-    { id: 'health', label: 'Health', icon: 'heart-outline', activeIcon: 'heart' },
-    { id: 'profile', label: 'Profile', icon: 'profile' },
-    { id: 'book', label: 'Book', icon: 'book' },
-    { id: 'more', label: 'More', icon: 'more' },
+    { id: 'health', label: 'Health' },
+    { id: 'profile', label: 'Profile' },
+    { id: 'analysis', label: 'Analysis' },
+    { id: 'more', label: 'More' },
   ];
 
   onFile(file: File): void {
