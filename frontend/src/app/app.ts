@@ -5,10 +5,11 @@ import { Login } from './presentation/components/login/login';
 import { BloodTest } from './domain/models/blood-test.model';
 import { BloodTestApi } from './infrastructure/api/blood-test.api';
 import { AuthService } from './infrastructure/auth/auth.service';
+import { BottomNav, BottomNavItem } from './presentation/components/bottom-nav/bottom-nav';
 
 @Component({
   selector: 'app-root',
-  imports: [Hero, BloodTestResults, Login],
+  imports: [Hero, BloodTestResults, Login, BottomNav],
   templateUrl: './app.html',
 })
 export class App {
@@ -19,6 +20,14 @@ export class App {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly showLogin = signal(false);
+
+  readonly activeTab = signal('health');
+  readonly navItems: BottomNavItem[] = [
+    { id: 'health', label: 'Health', icon: 'heart-outline', activeIcon: 'heart' },
+    { id: 'profile', label: 'Profile', icon: 'profile' },
+    { id: 'book', label: 'Book', icon: 'book' },
+    { id: 'more', label: 'More', icon: 'more' },
+  ];
 
   onFile(file: File): void {
     this.loading.set(true);

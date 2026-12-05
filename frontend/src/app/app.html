@@ -1,7 +1,7 @@
 @if (!auth.ready()) {
   <div class="grid min-h-screen place-items-center text-sm text-slate-500">Loading…</div>
 } @else if (!auth.session()) {
-  <div class="mx-auto flex min-h-screen max-w-4xl flex-col justify-center gap-4 p-4 sm:p-6">
+  <div class="mx-auto flex min-h-screen max-w-4xl flex-col justify-center gap-4 p-4 pb-36 sm:p-6 sm:pb-40">
     @if (showLogin()) {
       <app-login />
       <button
@@ -17,7 +17,7 @@
   </div>
 } @else {
   <div
-    class="mx-auto flex min-h-screen max-w-4xl flex-col gap-4 p-4 sm:p-6"
+    class="mx-auto flex min-h-screen max-w-4xl flex-col gap-4 p-4 pb-36 sm:p-6 sm:pb-40"
     [class.justify-center]="!report() && !loading()"
   >
     <header class="flex items-center justify-between gap-3 text-sm">
@@ -36,4 +36,12 @@
     }
     <app-results [report]="report()" [loading]="loading()" (back)="reset()" />
   </div>
+}
+
+@if (auth.ready()) {
+  <app-bottom-nav
+    [items]="navItems"
+    [activeId]="activeTab()"
+    (selected)="activeTab.set($event.id)"
+  />
 }
