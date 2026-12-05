@@ -1,5 +1,4 @@
 import { Component, inject, signal } from '@angular/core';
-import { Hero } from './presentation/components/hero/hero';
 import { BloodTestResults } from './presentation/components/blood-test-results/blood-test-results';
 import { Login } from './presentation/components/login/login';
 import { BloodTest } from './domain/models/blood-test.model';
@@ -7,10 +6,11 @@ import { BloodTestApi } from './infrastructure/api/blood-test.api';
 import { AuthService } from './infrastructure/auth/auth.service';
 import { BottomNav, BottomNavItem } from './presentation/components/bottom-nav/bottom-nav';
 import { TopHeader } from './presentation/components/top-header/top-header';
+import { RadialArcChart, RadialArcItem } from './presentation/components/radial-arc-chart/radial-arc-chart';
 
 @Component({
   selector: 'app-root',
-  imports: [Hero, BloodTestResults, Login, BottomNav, TopHeader],
+  imports: [BloodTestResults, Login, BottomNav, TopHeader, RadialArcChart],
   templateUrl: './app.html',
 })
 export class App {
@@ -30,6 +30,16 @@ export class App {
     { id: 'profile', label: 'Profile' },
     { id: 'analysis', label: 'Analysis' },
     { id: 'more', label: 'More' },
+  ];
+
+  readonly chartActiveId = signal<string | null>('vitamin-d');
+  readonly chartItems: RadialArcItem[] = [
+    { id: 'vitamin-d', label: 'Vitamin D', progress: 1, completed: true },
+    { id: 'iron', label: 'Iron', progress: 0.78, benchmark: 0.6 },
+    { id: 'b12', label: 'B12', progress: 0.64 },
+    { id: 'folate', label: 'Folate', progress: 0.52, benchmark: 0.7 },
+    { id: 'magnesium', label: 'Magnesium', progress: 0.41 },
+    { id: 'calcium', label: 'Calcium', progress: 0.86 },
   ];
 
   onFile(file: File): void {

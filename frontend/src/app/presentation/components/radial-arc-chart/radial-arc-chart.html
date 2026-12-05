@@ -1,0 +1,91 @@
+<section class="radial-chart" [attr.aria-label]="ariaLabel()">
+  <!--suppress HtmlUnknownAttribute -->
+  <svg class="radial-chart__svg" viewBox="0 0 400 400">
+    @for (lane of lanes(); track lane.item.id) {
+      <g
+        class="lane"
+        [class.lane--active]="isActive(lane.item)"
+        tabindex="0"
+        role="button"
+        [attr.aria-label]="lane.item.label + ': ' + lane.percentLabel + '%'"
+        (click)="select(lane.item)"
+        (keydown.enter)="select(lane.item)"
+        (keydown.space)="select(lane.item); $event.preventDefault()"
+      >
+        <path
+          class="lane__track"
+          [attr.d]="lane.trackPath"
+          [attr.stroke-width]="lane.width"
+        />
+
+        <path
+          class="lane__outline"
+          [attr.d]="lane.progressPath"
+          [attr.stroke-width]="lane.width + 4"
+        />
+        <path
+          class="lane__progress"
+          [attr.d]="lane.progressPath"
+          [attr.stroke-width]="lane.width"
+          [attr.stroke]="lane.color"
+        />
+
+        @if (lane.benchmark) {
+          <line
+            class="lane__benchmark"
+            [attr.x1]="lane.benchmark.x1"
+            [attr.y1]="lane.benchmark.y1"
+            [attr.x2]="lane.benchmark.x2"
+            [attr.y2]="lane.benchmark.y2"
+          />
+        }
+
+        <circle
+          class="lane__marker"
+          [attr.cx]="lane.end.x"
+          [attr.cy]="lane.end.y"
+          [attr.r]="lane.markerRadius"
+          [attr.fill]="lane.color"
+        />
+
+        @if (lane.item.completed) {
+          <path class="lane__check" [attr.d]="lane.checkPath" />
+        }
+      </g>
+    }
+
+    <g class="emblem" transform="translate(200 286)" aria-hidden="true">
+      <path
+        class="emblem__spark"
+        d="M -22 -12 l 2.4 5.2 5.2 2.4 -5.2 2.4 -2.4 5.2 -2.4 -5.2 -5.2 -2.4 5.2 -2.4 z"
+      />
+      <path
+        class="emblem__spark"
+        d="M 20 -8 l 2 4.2 4.2 2 -4.2 2 -2 4.2 -2 -4.2 -4.2 -2 4.2 -2 z"
+      />
+      <path class="emblem__body" d="M -12 1 a 12 12 0 1 0 24 0 a 12 12 0 1 0 -24 0" />
+      <path class="emblem__crown" d="M -5 -12 L -3 -18 L 0 -13 L 3 -18 L 5 -12 Z" />
+      <circle class="emblem__shine" cx="-4" cy="-3" r="2.2" />
+      <circle class="emblem__seed" cx="-3" cy="2" r="1.4" />
+      <circle class="emblem__seed" cx="3" cy="0" r="1.4" />
+      <circle class="emblem__seed" cx="0" cy="5" r="1.4" />
+    </g>
+  </svg>
+
+  <ul class="radial-chart__legend">
+    @for (lane of lanes(); track lane.item.id) {
+      <li>
+        <button
+          type="button"
+          class="legend__item"
+          [class.legend__item--active]="isActive(lane.item)"
+          (click)="select(lane.item)"
+        >
+          <span class="legend__swatch" [style.background]="lane.color"></span>
+          <span class="legend__label">{{ lane.item.label }}</span>
+          <span class="legend__value">{{ lane.percentLabel }}%</span>
+        </button>
+      </li>
+    }
+  </ul>
+</section>

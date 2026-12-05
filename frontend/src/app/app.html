@@ -15,8 +15,27 @@
       >
         Back to home
       </button>
-    } @else {
-      <app-hero [signedIn]="false" (signIn)="showLogin.set(true)" />
+    } @else if (activeTab() === 'profile') {
+      <section class="rounded-3xl border border-white/70 bg-white/85 p-6 text-center shadow-xl shadow-teal-950/10 backdrop-blur-sm sm:p-8">
+        <h2 class="text-sm font-semibold uppercase tracking-widest text-teal-700">Profile</h2>
+        <p class="mt-2 text-sm text-slate-600">Sign in to see your profile information.</p>
+        <button
+          type="button"
+          (click)="showLogin.set(true)"
+          class="mt-4 rounded-xl bg-teal-600 px-5 py-2.5 font-semibold text-white transition-colors hover:bg-teal-700"
+        >
+          Sign in
+        </button>
+      </section>
+    } @else if (activeTab() === 'health') {
+      <section class="rounded-3xl border border-white/70 bg-white/85 p-4 shadow-xl shadow-teal-950/10 backdrop-blur-sm sm:p-6">
+        <h2 class="mb-2 text-center text-xs font-semibold uppercase tracking-widest text-teal-700">Health progress</h2>
+        <app-radial-arc-chart
+          [items]="chartItems"
+          [activeId]="chartActiveId()"
+          (selected)="chartActiveId.set($event.id)"
+        />
+      </section>
     }
   </div>
 } @else {
@@ -24,21 +43,35 @@
     class="mx-auto flex min-h-screen max-w-4xl flex-col gap-4 p-4 pb-36 sm:p-6 sm:pb-40"
     [class.justify-center]="!report() && !loading()"
   >
-    <header class="flex items-center justify-between gap-3 text-sm">
-      <span class="truncate font-medium text-slate-600">{{ auth.email() }}</span>
-      <button
-        type="button"
-        (click)="onSignOut()"
-        class="rounded-lg px-2 py-1 font-medium text-slate-500 transition-colors hover:bg-white/70 hover:text-slate-800"
-      >
-        Sign out
-      </button>
-    </header>
+    @switch (activeTab()) {
+      @case ('health') {
+        @if (!report() && !loading()) {
+          <section class="rounded-3xl border border-white/70 bg-white/85 p-4 shadow-xl shadow-teal-950/10 backdrop-blur-sm sm:p-6">
+            <h2 class="mb-2 text-center text-xs font-semibold uppercase tracking-widest text-teal-700">Health progress</h2>
+            <app-radial-arc-chart
+              [items]="chartItems"
+              [activeId]="chartActiveId()"
+              (selected)="chartActiveId.set($event.id)"
+            />
+          </section>
+        }
+        <app-results [report]="report()" [loading]="loading()" (back)="reset()" />
+      }
 
-    @if (!report() && !loading()) {
-      <app-hero [loading]="loading()" [error]="error()" (file)="onFile($event)" />
+      @case ('profile') {
+        <section class="rounded-3xl border border-white/70 bg-white/85 p-6 text-center shadow-xl shadow-teal-950/10 backdrop-blur-sm sm:p-8">
+          <h2 class="text-sm font-semibold uppercase tracking-widest text-teal-700">Profile</h2>
+          <p class="mt-2 truncate text-base font-medium text-slate-700">{{ auth.email() }}</p>
+          <button
+            type="button"
+            (click)="onSignOut()"
+            class="mt-4 rounded-xl bg-teal-600 px-5 py-2.5 font-semibold text-white transition-colors hover:bg-teal-700"
+          >
+            Sign out
+          </button>
+        </section>
+      }
     }
-    <app-results [report]="report()" [loading]="loading()" (back)="reset()" />
   </div>
 }
 
