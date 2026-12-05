@@ -1,3 +1,7 @@
+@if (auth.ready()) {
+  <app-top-header [title]="title()" (leftClick)="reset()" (rightClick)="showLogin.set(true)" />
+}
+
 @if (!auth.ready()) {
   <div class="grid min-h-screen place-items-center text-sm text-slate-500">Loading…</div>
 } @else if (!auth.session()) {

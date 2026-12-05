@@ -1,0 +1,105 @@
+/*
+  Top header bar
+  - Mobile-first, plain SCSS
+  - Themed via global CSS variables (--header-*)
+*/
+
+:host {
+  display: block;
+}
+
+.top-header {
+  background: var(--header-bg);
+  color: var(--header-title-color);
+
+  &__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: var(--header-height);
+    max-width: var(--header-max-width);
+    margin: 0 auto;
+    padding: 10px var(--header-padding-x);
+    box-sizing: border-box;
+  }
+
+  &__icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--header-btn-size);
+    height: var(--header-btn-size);
+    flex-shrink: 0;
+    padding: 0;
+    background: var(--header-surface);
+    color: var(--header-border);
+    border: var(--header-btn-border-width) solid var(--header-border);
+    border-radius: var(--header-btn-radius);
+    box-shadow: var(--header-btn-shadow);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform var(--header-transition),
+      box-shadow var(--header-transition);
+
+    &:hover {
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 var(--header-border);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--header-title-color);
+      outline-offset: 3px;
+    }
+  }
+
+  &__icon {
+    width: var(--header-icon-size);
+    height: var(--header-icon-size);
+    display: block;
+    flex-shrink: 0;
+  }
+
+  &__title {
+    margin: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+    font-family: var(--header-title-font), sans-serif;
+    font-size: var(--header-title-size);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    color: var(--header-title-color);
+    /* Sticker/outlined look */
+    -webkit-text-stroke: 5px var(--header-border);
+    paint-order: stroke fill;
+    text-shadow: 0 3px 0 var(--header-border);
+    user-select: none;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 360px) {
+  .top-header {
+    &__inner {
+      gap: 8px;
+      padding: 8px 12px;
+    }
+
+    &__title {
+      -webkit-text-stroke: 4px var(--header-border);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top-header__icon-btn {
+    transition: none;
+  }
+}

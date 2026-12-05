@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap");
 @import "tailwindcss";
 
 @theme {
@@ -37,6 +38,33 @@
 
   --bottom-nav-shadow: 0 8px 24px rgba(90, 47, 59, 0.1);
   --bottom-nav-transition: 180ms ease;
+
+  /* Top header */
+  --header-bg: #f24b6a;
+  --header-border: #2d0a18;
+  --header-surface: #ffffff;
+  --header-title-color: #fffaf5;
+  --header-title-font: "Fredoka", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --header-height: 72px;
+  --header-padding-x: 16px;
+  --header-max-width: 960px;
+  --header-btn-size: 44px;
+  --header-btn-radius: 50%;
+  --header-btn-border-width: 2px;
+  --header-btn-shadow: 0 2px 0 #2d0a18;
+  --header-icon-size: 22px;
+  --header-title-size: clamp(2rem, 8vw, 3.25rem);
+  --header-transition: 160ms ease;
+}
+
+/* Top header responsive tokens */
+@media (min-width: 768px) {
+  :root {
+    --header-height: 84px;
+    --header-padding-x: 24px;
+    --header-btn-size: 48px;
+    --header-icon-size: 24px;
+  }
 }
 
 /* Bottom nav responsive tokens */
@@ -76,7 +104,7 @@
   body {
     background-color: var(--color-cream);
     color: var(--color-ink);
-    font-family: var(--font-sans);
+    font-family: var(--font-sans), sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 }

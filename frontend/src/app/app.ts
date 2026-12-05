@@ -6,10 +6,11 @@ import { BloodTest } from './domain/models/blood-test.model';
 import { BloodTestApi } from './infrastructure/api/blood-test.api';
 import { AuthService } from './infrastructure/auth/auth.service';
 import { BottomNav, BottomNavItem } from './presentation/components/bottom-nav/bottom-nav';
+import { TopHeader } from './presentation/components/top-header/top-header';
 
 @Component({
   selector: 'app-root',
-  imports: [Hero, BloodTestResults, Login, BottomNav],
+  imports: [Hero, BloodTestResults, Login, BottomNav, TopHeader],
   templateUrl: './app.html',
 })
 export class App {
@@ -20,6 +21,8 @@ export class App {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly showLogin = signal(false);
+
+  readonly title = signal('hemopharm');
 
   readonly activeTab = signal('health');
   readonly navItems: BottomNavItem[] = [

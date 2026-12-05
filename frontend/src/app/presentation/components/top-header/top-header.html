@@ -1,0 +1,35 @@
+<header class="top-header">
+  <div class="top-header__inner">
+    <button
+      type="button"
+      class="top-header__icon-btn"
+      [attr.aria-label]="leftAriaLabel()"
+      (click)="leftClick.emit()"
+    >
+      <svg
+        [lucideIcon]="leftIcon()"
+        class="top-header__icon"
+        [size]="22"
+        [strokeWidth]="2"
+        aria-hidden="true"
+      ></svg>
+    </button>
+
+    <h1 class="top-header__title">{{ title() }}</h1>
+
+    <button
+      type="button"
+      class="top-header__icon-btn"
+      [attr.aria-label]="rightAriaLabel()"
+      (click)="rightClick.emit()"
+    >
+      <svg
+        [lucideIcon]="rightIcon()"
+        class="top-header__icon"
+        [size]="22"
+        [strokeWidth]="2"
+        aria-hidden="true"
+      ></svg>
+    </button>
+  </div>
+</header>
