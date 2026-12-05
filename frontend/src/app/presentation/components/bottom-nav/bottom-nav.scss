@@ -1,0 +1,190 @@
+/*
+  Bottom navigation bar
+  - Mobile-first floating pill bar
+  - Plain component-scoped SCSS; themed via global CSS variables (--bottom-nav-*)
+*/
+
+:host {
+  display: block;
+  font-family: inherit;
+}
+
+/* Floating wrapper: handles safe-area spacing and horizontal centering */
+.bottom-nav {
+  position: var(--bottom-nav-position);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--bottom-nav-z-index);
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--bottom-nav-side-offset)
+    calc(var(--bottom-nav-bottom-offset) + var(--bottom-nav-safe-area-bottom));
+  pointer-events: none; /* allow clicks through the side gutters */
+
+  /* The visible pill bar */
+  &__bar {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 4px;
+    width: min(100%, var(--bottom-nav-max-width));
+    padding: var(--bottom-nav-bar-padding-y) var(--bottom-nav-bar-padding-x);
+    background: var(--bottom-nav-bg);
+    border: var(--bottom-nav-border-width) solid var(--bottom-nav-border);
+    border-radius: var(--bottom-nav-radius);
+    box-shadow: var(--bottom-nav-shadow);
+    pointer-events: auto;
+    box-sizing: border-box;
+  }
+
+  /* Each nav item */
+  &__item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 2px;
+    margin: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 20px;
+    color: var(--bottom-nav-text);
+    cursor: pointer;
+    font: inherit;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--bottom-nav-transition);
+
+    &:focus-visible {
+      outline: 2px solid var(--bottom-nav-border);
+      outline-offset: 2px;
+    }
+
+    &:disabled,
+    &--disabled {
+      cursor: default;
+      opacity: 0.55;
+    }
+
+    &:hover:not(:disabled):not(.bottom-nav__item--active) .bottom-nav__pill {
+      background: rgba(90, 47, 59, 0.04);
+    }
+
+    &:active:not(:disabled) .bottom-nav__pill {
+      transform: scale(0.97);
+    }
+
+    /* Active highlight */
+    &--active {
+      .bottom-nav__pill {
+        background: var(--bottom-nav-highlight);
+      }
+
+      .bottom-nav__icon {
+        color: var(--bottom-nav-accent);
+      }
+    }
+  }
+
+  /* Inner pill that holds icon + label (receives the active highlight) */
+  &__pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--bottom-nav-item-gap);
+    width: 100%;
+    min-width: var(--bottom-nav-item-min-width);
+    padding: 10px 10px 8px;
+    border-radius: 9999px;
+    background: transparent;
+    box-sizing: border-box;
+    transition:
+      background-color var(--bottom-nav-transition),
+      transform var(--bottom-nav-transition);
+  }
+
+  /* Icon */
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--bottom-nav-icon-size);
+    height: var(--bottom-nav-icon-size);
+    line-height: 0;
+    flex-shrink: 0;
+  }
+
+  /* Label */
+  &__label {
+    display: block;
+    font-size: var(--bottom-nav-label-size);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: var(--bottom-nav-label-tracking);
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--bottom-nav-text);
+  }
+
+  /* Small pink indicator dot centered on the bottom border under the active item */
+  &__indicator {
+    position: absolute;
+    left: 50%;
+    /* Sit on the bar's bottom border: push past bar padding + half border, then center the dot */
+    bottom: calc(
+      -1 * (var(--bottom-nav-bar-padding-y) + (var(--bottom-nav-border-width) / 2) + (var(--bottom-nav-dot-size) / 2))
+    );
+    width: var(--bottom-nav-dot-size);
+    height: var(--bottom-nav-dot-size);
+    background: var(--bottom-nav-accent);
+    border: 2px solid #2d0a18;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    box-sizing: border-box;
+    pointer-events: none;
+  }
+}
+
+.icon {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* Filled heart: pink fill with dark plum outline (matches the reference) */
+.icon--heart-filled path {
+  fill: var(--bottom-nav-accent, #e86a8d);
+  stroke: var(--bottom-nav-border, #2d0a18);
+  stroke-width: 2;
+  paint-order: stroke fill;
+}
+
+/* ---------------------------------------------
+   Phase 2: Tablet & desktop adaptation
+   --------------------------------------------- */
+@media (min-width: 768px) {
+  .bottom-nav__pill {
+    padding: 12px 28px 10px;
+    gap: 6px;
+  }
+}
+
+/* Short viewports (e.g. landscape phone): tighten vertical spacing */
+@media (max-height: 520px) and (orientation: landscape) {
+  .bottom-nav__pill {
+    padding: 6px 10px 4px;
+    gap: 2px;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav__pill,
+  .bottom-nav__item {
+    transition: none;
+  }
+}
