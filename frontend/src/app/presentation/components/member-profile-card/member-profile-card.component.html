@@ -1,0 +1,36 @@
+<article
+  class="relative mx-auto w-full max-w-lg rounded-3xl border-2 border-profile-ink bg-profile-cream px-6 pb-8 pt-20 shadow-[0_22px_45px_-28px_rgba(59,10,30,0.65)]"
+>
+  <div class="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2">
+    <app-profile-avatar
+      [src]="profile().avatarUrl"
+      [alt]="profile().avatarAlt"
+      [bgTone]="avatarTone()"
+      size="lg"
+    />
+  </div>
+
+  <h2 class="text-center text-xl font-semibold tracking-tight text-profile-ink sm:text-2xl">
+    {{ profile().name }}
+  </h2>
+
+  <app-metrics-row class="mt-5" [metrics]="profile().metrics" />
+
+  @if (profile().tags.length > 0) {
+    <section
+      class="mt-6 -mx-6 -mb-8 rounded-b-[22px] border-t border-profile-ink/10 bg-white/60 px-6 py-5"
+    >
+      <ul class="flex flex-col items-start gap-2">
+        @for (tag of profile().tags; track tag.label) {
+          <li>
+            <app-status-pill
+              [label]="tag.label"
+              [variant]="tag.variant"
+              (selected)="tagClick.emit($event)"
+            />
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</article>

@@ -1,0 +1,81 @@
+<header class="top-header">
+  <div class="top-header__inner">
+    @if (signedIn()) {
+      <button
+        type="button"
+        class="top-header__icon-btn"
+        [attr.aria-label]="leftAriaLabel()"
+        (click)="leftClick.emit()"
+      >
+        <svg
+          [lucideIcon]="leftIcon()"
+          class="top-header__icon"
+          [size]="22"
+          [strokeWidth]="2"
+          aria-hidden="true"
+        ></svg>
+      </button>
+    } @else {
+      <button type="button" class="top-header__text-btn" (click)="leftClick.emit()">
+        Learn more
+      </button>
+    }
+
+    <h1 class="top-header__title">{{ title() }}</h1>
+
+    @if (signedIn()) {
+      <div class="top-header__settings">
+        <button
+          type="button"
+          class="top-header__icon-btn"
+          [attr.aria-label]="rightAriaLabel()"
+          [attr.aria-expanded]="menuOpen()"
+          (click)="onRightClick()"
+        >
+          <svg
+            [lucideIcon]="rightIcon()"
+            class="top-header__icon"
+            [size]="22"
+            [strokeWidth]="2"
+            aria-hidden="true"
+          ></svg>
+        </button>
+
+        @if (menuOpen()) {
+          <button
+            type="button"
+            class="top-header__backdrop"
+            aria-label="Close menu"
+            (click)="closeMenu()"
+          ></button>
+
+          <div class="top-header__menu" role="menu">
+            <button
+              type="button"
+              class="top-header__menu-item"
+              role="menuitem"
+              (click)="onSignOut()"
+            >
+              <svg
+                [lucideIcon]="signOutIcon"
+                class="top-header__menu-icon"
+                [size]="16"
+                [strokeWidth]="2"
+                aria-hidden="true"
+              ></svg>
+              Sign out
+            </button>
+          </div>
+        }
+      </div>
+    } @else {
+      <button
+        type="button"
+        class="top-header__text-btn top-header__text-btn--join"
+        (click)="rightClick.emit()"
+      >
+        Join us
+      </button>
+    }
+  </div>
+</header>

@@ -1,0 +1,35 @@
+<section class="mx-auto w-full max-w-lg">
+  @if (profile(); as member) {
+    <app-member-profile-card
+      class="block pt-16"
+      [profile]="member"
+      (tagClick)="onTagClick($event)"
+    />
+  } @else if (loading()) {
+    <div
+      class="flex min-h-72 flex-col items-center justify-center gap-3 rounded-3xl border-2 border-profile-ink/20 bg-profile-cream/60 px-6 py-12 text-center"
+    >
+      <span
+        class="size-8 animate-spin rounded-full border-2 border-profile-ink/20 border-t-profile-ink"
+        aria-hidden="true"
+      ></span>
+      <p class="text-sm font-medium text-profile-ink/60">Loading profile…</p>
+    </div>
+  } @else {
+    <div
+      class="rounded-3xl border-2 border-profile-ink bg-profile-cream px-6 py-10 text-center shadow-[0_22px_45px_-28px_rgba(59,10,30,0.65)]"
+    >
+      <p class="font-semibold text-profile-ink">Profile unavailable</p>
+      <p class="mt-1 text-sm text-profile-ink/60">
+        {{ error() ?? 'No profile data was returned by the server.' }}
+      </p>
+      <button type="button" (click)="load(true)" class="btn-sticker mt-4 text-xs">Try again</button>
+    </div>
+  }
+
+  <p class="sr-only" aria-live="polite">
+    @if (selectedTag(); as tag) {
+      {{ tag.label }} selected
+    }
+  </p>
+</section>

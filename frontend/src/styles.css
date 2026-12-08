@@ -1,0 +1,176 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --color-cream: #faf5ee;
+  --color-surface: #f5efe6;
+  --color-ink: #2a1a1f;
+  --color-muted: #5c4950;
+  --color-accent: #7a284b;
+
+  /* Join us CTA */
+  --color-dark-red: #7b1d1d;
+
+  /* Member profile card palette */
+  --color-profile-cream: #faf5ee;
+  --color-profile-ink: #3b0a1e;
+  --color-profile-gold-soft: #fbe6ad;
+  --color-profile-gold: #efc36a;
+
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  /* Bottom nav */
+  --bottom-nav-bg: #fbf6f1;
+  --bottom-nav-border: #5a2f3b;
+  --bottom-nav-text: #5a2f3b;
+  --bottom-nav-accent: #e86a8d;
+  --bottom-nav-highlight: #f2e3d5;
+
+  --bottom-nav-radius: 999px;
+  --bottom-nav-border-width: 2px;
+  --bottom-nav-bar-padding-x: 10px;
+  --bottom-nav-bar-padding-y: 8px;
+  --bottom-nav-item-gap: 4px;
+  --bottom-nav-item-min-width: 0;
+  --bottom-nav-icon-size: 28px;
+  --bottom-nav-label-size: 12px;
+  --bottom-nav-label-tracking: 0.04em;
+  --bottom-nav-dot-size: 10px;
+  --bottom-nav-max-width: 440px;
+
+  --bottom-nav-position: fixed;
+  --bottom-nav-bottom-offset: 16px;
+  --bottom-nav-side-offset: 16px;
+  --bottom-nav-safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --bottom-nav-z-index: 1000;
+
+  --bottom-nav-shadow: 0 8px 24px rgba(90, 47, 59, 0.1);
+  --bottom-nav-transition: 180ms ease;
+
+  /* Top header */
+  --header-bg: #f24b6a;
+  --header-border: #2d0a18;
+  --header-surface: #ffffff;
+  --header-title-color: #fffaf5;
+  --header-title-font: 'Fredoka', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --header-height: 72px;
+  --header-padding-x: 16px;
+  --header-max-width: 960px;
+  --header-btn-size: 44px;
+  --header-btn-radius: 50%;
+  --header-btn-border-width: 2px;
+  --header-btn-shadow: 0 2px 0 #2d0a18;
+  --header-icon-size: 22px;
+  --header-title-size: clamp(2rem, 8vw, 3.25rem);
+  --header-transition: 160ms ease;
+}
+
+/* Top header responsive tokens */
+@media (min-width: 768px) {
+  :root {
+    --header-height: 84px;
+    --header-padding-x: 24px;
+    --header-btn-size: 48px;
+    --header-icon-size: 24px;
+  }
+}
+
+/* Bottom nav responsive tokens */
+@media (min-width: 768px) {
+  :root {
+    --bottom-nav-max-width: 520px;
+    --bottom-nav-bottom-offset: 24px;
+    --bottom-nav-bar-padding-x: 16px;
+    --bottom-nav-bar-padding-y: 10px;
+    --bottom-nav-item-min-width: 96px;
+    --bottom-nav-icon-size: 30px;
+    --bottom-nav-label-size: 13px;
+  }
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --bottom-nav-max-width: 560px;
+    --bottom-nav-bottom-offset: 28px;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  :root {
+    --bottom-nav-bottom-offset: 8px;
+    --bottom-nav-bar-padding-y: 4px;
+    --bottom-nav-icon-size: 24px;
+    --bottom-nav-label-size: 11px;
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans), sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.hero-title {
+  font-size: clamp(2.5rem, 6vw, 4.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+/* Shared "sticker" button, matching the top-header buttons. */
+@layer components {
+  .btn-sticker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--header-surface);
+    color: var(--header-border);
+    border: var(--header-btn-border-width) solid var(--header-border);
+    border-radius: 999px;
+    box-shadow: var(--header-btn-shadow);
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease,
+      background-color 160ms ease,
+      opacity 160ms ease;
+
+    &:hover {
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--header-border);
+      outline-offset: 3px;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+      transform: none;
+      box-shadow: var(--header-btn-shadow);
+    }
+  }
+
+  .btn-sticker--primary {
+    background: var(--color-dark-red);
+    color: #fff;
+  }
+}
