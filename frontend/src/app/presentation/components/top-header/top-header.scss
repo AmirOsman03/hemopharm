@@ -12,7 +12,7 @@
 }
 
 .top-header {
-  background: var(--header-bg);
+  background: transparent;
   color: var(--header-title-color);
 
   &__inner {
@@ -68,6 +68,104 @@
     flex-shrink: 0;
   }
 
+  &__text-btn {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    background: var(--header-surface);
+    color: var(--header-border);
+    border: 2px solid var(--header-border);
+    border-radius: 999px;
+    box-shadow: var(--header-btn-shadow);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform var(--header-transition),
+      box-shadow var(--header-transition);
+
+    &:hover {
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 var(--header-border);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--header-title-color);
+      outline-offset: 3px;
+    }
+
+    &--join {
+      background: var(--color-dark-red);
+      color: var(--header-title-color);
+    }
+  }
+
+  &__settings {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  &__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: default;
+  }
+
+  &__menu {
+    position: absolute;
+    z-index: 2;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 160px;
+    padding: 6px;
+    background: var(--header-surface);
+    border: 2px solid var(--header-border);
+    border-radius: 14px;
+    box-shadow: 0 12px 24px -12px rgba(45, 10, 24, 0.55);
+  }
+
+  &__menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 9px 10px;
+    background: transparent;
+    color: var(--header-border);
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(45, 10, 24, 0.08);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--header-border);
+      outline-offset: 2px;
+    }
+  }
+
+  &__menu-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
   &__title {
     margin: 0;
     flex: 1 1 auto;
@@ -85,6 +183,26 @@
     text-shadow: 0 3px 0 var(--header-border);
     user-select: none;
     white-space: nowrap;
+  }
+}
+
+@media (min-width: 768px) {
+  .top-header {
+    /* Larger targets once there's room beyond mobile. */
+    --header-btn-size: 54px;
+    --header-icon-size: 26px;
+
+    &__text-btn {
+      padding: 11px 20px;
+      font-size: 1rem;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .top-header__text-btn {
+    padding: 7px 10px;
+    font-size: 0.75rem;
   }
 }
 

@@ -1,0 +1,179 @@
+<section
+  class="relative min-h-[calc(100vh_-_var(--header-height))] overflow-hidden bg-cream px-4 pb-16 pt-14 sm:px-6 sm:pt-20"
+>
+  <div
+    class="pointer-events-none absolute left-1/2 top-0 h-72 w-[36rem] max-w-full -translate-x-1/2 rounded-full bg-[#F7D9C4]/60 blur-3xl"
+  ></div>
+
+  <div class="relative mx-auto flex w-full max-w-md flex-col">
+    <div class="text-center">
+      <span
+        class="inline-flex items-center gap-2 rounded-full border border-[#E5DDD3] bg-white/70 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#3B0A1E]/70"
+      >
+        <svg
+          [lucideIcon]="shieldIcon"
+          [size]="14"
+          class="text-[#E14B6A]"
+          [strokeWidth]="2"
+          aria-hidden="true"
+        ></svg>
+        Welcome back
+      </span>
+
+      <h1 class="mt-5 text-3xl font-bold tracking-tight text-[#3B0A1E] sm:text-4xl">
+        Sign in to your <span class="text-[#E14B6A]">health space.</span>
+      </h1>
+      <p class="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-[#6B5A60] sm:text-base">
+        Access your lab reports and plain-language insights.
+      </p>
+    </div>
+
+    <div
+      class="mt-8 rounded-3xl border-[1.5px] border-[#3B0A1E] bg-[#FFFDF9] p-6 shadow-[0_24px_50px_-30px_rgba(59,10,30,0.55)] sm:p-8"
+    >
+      <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4" novalidate>
+        <div class="flex flex-col gap-1.5">
+          <label for="email" class="text-sm font-semibold text-[#3B0A1E]">Email</label>
+          <div class="relative">
+            <svg
+              [lucideIcon]="mailIcon"
+              [size]="18"
+              class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#3B0A1E]/45"
+              [strokeWidth]="1.75"
+              aria-hidden="true"
+            ></svg>
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              placeholder="you@example.com"
+              [attr.aria-invalid]="emailError() ? 'true' : null"
+              aria-describedby="email-error"
+              class="w-full rounded-2xl border border-[#E5DDD3] bg-white py-3 pl-11 pr-4 text-sm text-[#3B0A1E] outline-none transition-colors placeholder:text-[#3B0A1E]/35 focus:border-[#3B0A1E] focus:ring-2 focus:ring-[#3B0A1E]/15"
+            />
+          </div>
+          @if (emailError(); as message) {
+            <p id="email-error" class="text-xs font-medium text-[#E14B6A]">{{ message }}</p>
+          }
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="password" class="text-sm font-semibold text-[#3B0A1E]">Password</label>
+          <div class="relative">
+            <svg
+              [lucideIcon]="lockIcon"
+              [size]="18"
+              class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#3B0A1E]/45"
+              [strokeWidth]="1.75"
+              aria-hidden="true"
+            ></svg>
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="current-password"
+              placeholder="••••••••"
+              [attr.aria-invalid]="passwordError() ? 'true' : null"
+              aria-describedby="password-error"
+              class="w-full rounded-2xl border border-[#E5DDD3] bg-white py-3 pl-11 pr-12 text-sm text-[#3B0A1E] outline-none transition-colors placeholder:text-[#3B0A1E]/35 focus:border-[#3B0A1E] focus:ring-2 focus:ring-[#3B0A1E]/15"
+            />
+            <button
+              type="button"
+              (click)="togglePassword()"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+              [attr.aria-pressed]="showPassword()"
+              class="absolute right-3 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-[#3B0A1E]/60 transition-colors hover:bg-[#3B0A1E]/5 hover:text-[#3B0A1E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B0A1E]"
+            >
+              <svg
+                [lucideIcon]="showPassword() ? eyeOffIcon : eyeIcon"
+                [size]="18"
+                [strokeWidth]="1.75"
+                aria-hidden="true"
+              ></svg>
+            </button>
+          </div>
+          @if (passwordError(); as message) {
+            <p id="password-error" class="text-xs font-medium text-[#E14B6A]">{{ message }}</p>
+          }
+        </div>
+
+        @if (errorMessage(); as message) {
+          <div
+            class="flex items-start gap-2 rounded-2xl border border-[#F3C6D0] bg-[#FDEEF1] px-3.5 py-3 text-sm text-[#9F2440]"
+            role="alert"
+          >
+            <svg
+              [lucideIcon]="alertIcon"
+              [size]="18"
+              class="mt-0.5 shrink-0"
+              [strokeWidth]="2"
+              aria-hidden="true"
+            ></svg>
+            <span>{{ message }}</span>
+          </div>
+        }
+
+        <button
+          type="submit"
+          [disabled]="isSubmitting()"
+          class="btn-sticker btn-sticker--primary mt-1 w-full"
+        >
+          @if (isSubmitting()) {
+            <svg
+              [lucideIcon]="loaderIcon"
+              [size]="18"
+              class="animate-spin"
+              [strokeWidth]="2"
+              aria-hidden="true"
+            ></svg>
+            Signing in...
+          } @else {
+            Sign in
+            <svg
+              [lucideIcon]="arrowRightIcon"
+              [size]="18"
+              [strokeWidth]="2"
+              aria-hidden="true"
+            ></svg>
+          }
+        </button>
+      </form>
+    </div>
+
+    <div class="mt-6 flex flex-col items-center gap-4">
+      <button type="button" (click)="createAccount.emit()" class="btn-sticker text-sm">
+        New here? Create an account
+      </button>
+
+      <ul
+        class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-[#6B5A60]"
+      >
+        <li class="inline-flex items-center gap-1.5">
+          <svg
+            [lucideIcon]="checkIcon"
+            [size]="14"
+            class="text-[#E14B6A]"
+            [strokeWidth]="2.5"
+            aria-hidden="true"
+          ></svg>
+          Private by default
+        </li>
+        <li class="inline-flex items-center gap-1.5">
+          <svg
+            [lucideIcon]="checkIcon"
+            [size]="14"
+            class="text-[#E14B6A]"
+            [strokeWidth]="2.5"
+            aria-hidden="true"
+          ></svg>
+          Encrypted session
+        </li>
+      </ul>
+
+      <button type="button" (click)="backToHome.emit()" class="btn-sticker text-xs">
+        Back to home
+      </button>
+    </div>
+  </div>
+</section>

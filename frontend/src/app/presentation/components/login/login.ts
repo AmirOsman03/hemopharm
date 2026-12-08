@@ -22,7 +22,7 @@ export class Login {
     this.busy.set(true);
     this.error.set(null);
     try {
-      await this.auth.signIn(this.email, this.password);
+      await this.auth.signIn({ email: this.email, password: this.password });
     } catch (e) {
       const message = e instanceof Error ? e.message : '';
       if (/invalid api key/i.test(message)) {

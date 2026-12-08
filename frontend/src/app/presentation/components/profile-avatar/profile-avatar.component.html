@@ -1,0 +1,23 @@
+<div
+  [class]="rootClasses()"
+  [attr.role]="showImage() ? null : 'img'"
+  [attr.aria-label]="showImage() ? null : alt()"
+>
+  @if (showImage()) {
+    <img
+      [src]="src() ?? ''"
+      [alt]="alt()"
+      class="size-full object-cover"
+      loading="lazy"
+      decoding="async"
+      (error)="failed.set(true)"
+    />
+  } @else {
+    <svg
+      [lucideIcon]="fallbackIcon"
+      class="size-1/2 text-profile-ink/70"
+      [strokeWidth]="1.75"
+      aria-hidden="true"
+    ></svg>
+  }
+</div>
